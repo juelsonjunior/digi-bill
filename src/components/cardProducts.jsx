@@ -6,7 +6,7 @@ export function CardProduct({ title, description, avaliationNumber, avaliationSt
   return (
     <div className="w-full max-w-[300px] rounded-lg flex flex-col">
       {/* Imagem */}
-      <div className="bg-[#EDF1F7] dark:bg-gray-700 h-40 w-full rounded-lg"></div>
+      <div className="bg-gray-100 dark:bg-gray-900 h-40 w-full rounded-lg"></div>
 
       {/* Informações do Produto */}
       <div className="mt-3 flex-1">
