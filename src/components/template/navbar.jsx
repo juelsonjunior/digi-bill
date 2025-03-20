@@ -2,6 +2,7 @@
 import { IconSearch } from "@tabler/icons-react";
 import { IconUser } from "@tabler/icons-react";
 import { NavLink } from "./navlink";
+import { ToggleTheme } from "../toggle-theme";
 
 export function Navbar() {
   return (
@@ -19,6 +20,7 @@ export function Navbar() {
         <IconSearch stroke={1} size={20} className="cursor-pointer" />
         <IconUser stroke={1} size={20} className="cursor-pointer" />
         <span className="cursor-pointer">Perfil</span>
+        <ToggleTheme/>
       </div>
     </div>
   );
