@@ -1,0 +1,17 @@
+"use client";
+import { Products } from "@/components/products";
+import { useState } from "react";
+
+export default function AllProducts() {
+  const [qtdProducts] = useState(12);
+  return (
+    <div className="flex flex-col gap-6">
+      <h1 className="text-2xl font-bold">Todos produtos</h1>
+      <div className="grid grid-cols-4 gap-4">
+        {[...Array(qtdProducts)].map((_, index) => (
+          <Products key={index} />
+        ))}
+      </div>
+    </div>
+  );
+}
