@@ -19,7 +19,7 @@ export function CardProduct(props) {
         </div>
         <div className="flex justify-between items-center mt-2">
           <p className="font-bold">{props.price}Kz</p>
-          <button className="border border-gray-400 hover:bg-gray-300 ease-in-out rounded-full text-sm px-4 py-1 cursor-pointer">
+          <button className="border ease-in-out rounded-full text-sm px-4 py-1 cursor-pointer transition duration-300 hover:bg-gray-400/20">
             Comprar
           </button>
         </div>
