@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 
 export function CardProduct({ title, description, avaliationNumber, avaliationStar, price }) {
   return (
-    <div className="w-full max-w-[300px] shadow-md rounded-lg flex flex-col">
+    <div className="w-full max-w-[300px] rounded-lg flex flex-col">
       {/* Imagem */}
       <div className="bg-[#EDF1F7] dark:bg-gray-700 h-40 w-full rounded-lg"></div>
 
