@@ -1,82 +1,116 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { cn } from "@/lib/utils"; // Função utilitária para classes CSS
+import { Button } from "@/components/ui/button";
+import useEmblaCarousel from "embla-carousel-react";
+import Autoplay from "embla-carousel-autoplay";
+import Image from "next/image";
 
 const slides = [
   {
     title: "Experience Pure Sound – Your Perfect Headphones Awaits!",
     subtitle: "Limited Time Offer 30% Off",
     button: "Buy now",
-    image: "/headphone1.png",
+    image: "https://i.imgur.com/exemplo.png",
   },
   {
-    title: "Discover the Future of Audio – Crystal Clear & Powerful!",
-    subtitle: "Exclusive Deal for Music Lovers",
-    button: "Shop now",
+    title: "Discover the Future of Audio – Crystal Clear and Powerful!",
+    subtitle: "Exclusive Offer for Music Lovers",
+    button: "Buy now",
     image: "/headphone2.png",
   },
   {
-    title: "Feel the Beat – Immerse Yourself in Sound!",
-    subtitle: "Best Sound Quality Guaranteed",
+    title: "Feel the Beat – Immerse in Sound!",
+    subtitle: "Top-notch Sound Quality Guaranteed",
     button: "Explore",
     image: "/headphone3.png",
   },
 ];
 
 export function AutoCarousel() {
-  const [current, setCurrent] = useState(0);
-  const timeoutRef = useRef(null);
+  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true }, [
+    Autoplay({ delay: 3000, stopOnInteraction: false }),
+  ]);
+  const [activeIndex, setActiveIndex] = useState(0);
 
-  // Troca automática de slides a cada 5s
+  // Atualiza o índice do carrossel quando ele muda
+  const onSelect = useCallback(() => {
+    if (!emblaApi) return;
+    setActiveIndex(emblaApi.selectedScrollSnap());
+  }, [emblaApi]);
+
+  // Listener para mudança de slide
   useEffect(() => {
-    timeoutRef.current = setTimeout(() => {
-      setCurrent((prev) => (prev + 1) % slides.length);
-    }, 3000);
-
-    return () => timeoutRef.current && clearTimeout(timeoutRef.current);
-  }, [current]);
+    if (!emblaApi) return;
+    emblaApi.on("select", onSelect);
+    onSelect(); // Garante que o índice está correto ao montar
+  }, [emblaApi, onSelect]);
 
   return (
-    <div className="relative w-full max-w-5xl mx-auto rounded-2xl overflow-hidden">
-      {/* Container do Slider */}
-      <div className="relative w-full h-[400px] md:h-[450px] bg-gray-100 flex items-center justify-center">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={current}
-            initial={{ opacity: 0, x: 50 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -50 }}
-            transition={{ duration: 0.5 }}
-            className="absolute inset-0 flex flex-col md:flex-row items-center justify-between px-8 md:px-16"
-          >
-            <div className="max-w-lg text-center md:text-left">
-              <p className="text-sm text-orange-500 font-semibold">{slides[current].subtitle}</p>
-              <h2 className="text-3xl md:text-5xl font-bold text-gray-800">{slides[current].title}</h2>
-              <button className="mt-4 bg-orange-500 text-white px-6 py-2 rounded-lg text-lg shadow-lg">
-                {slides[current].button}
-              </button>
+    <div className="w-full max-w-6xl mx-auto">
+      {/* Container do carrossel */}
+      <div
+        className="relative rounded-lg bg-gray-100 dark:bg-gray-900 overflow-hidden py-8 px-5"
+        ref={emblaRef} // Conectando ao embla
+      >
+        <div className="flex">
+          {slides.map(({ title, subtitle, button, image }, index) => (
+            <div key={index} className="flex-none w-full">
+              <motion.div
+                initial={{ opacity: 0, x: 50 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -50 }}
+                transition={{ duration: 0.5 }}
+                className="flex flex-col md:flex-row items-center justify-between p-6 md:p-10"
+              >
+                {/* Text Section */}
+                <div className="max-w-lg flex flex-col justify-center text-center md:text-left md:h-[210px]">
+                  <p className="text-orange-600 font-medium text-sm md:text-base">
+                    {subtitle}
+                  </p>
+                  <h2 className="text-2xl md:text-4xl font-bold text-gray-800 dark:text-white leading-tight mt-2">
+                    {title}
+                  </h2>
+                  <div className="mt-6 flex flex-col md:flex-row items-center gap-4">
+                    <Button className="px-10 py-3 text-sm rounded-full">
+                      {button}
+                    </Button>
+                    <a
+                      href="#"
+                      className="text-gray-600 dark:text-gray-300 font-medium hover:underline flex items-center gap-2"
+                    >
+                      Find more <span>&rarr;</span>
+                    </a>
+                  </div>
+                </div>
+
+                {/* Image Section */}
+                <div className="flex justify-center md:justify-end w-full h-auto md:h-[150px]">
+                  <Image
+                    src={image}
+                    alt="Headphones"
+                    width={400}
+                    height={400}
+                    className="w-auto max-w-full h-auto max-h-full object-contain drop-shadow-lg"
+                  />
+                </div>
+              </motion.div>
             </div>
-            <img
-              src={slides[current].image}
-              alt="Headphone"
-              className="w-48 md:w-72 object-contain"
-            />
-          </motion.div>
-        </AnimatePresence>
+          ))}
+        </div>
       </div>
 
-      {/* Indicadores */}
-      <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex gap-2">
+      {/* Pagination Indicators */}
+      <div className="flex justify-center mt-4 space-x-2">
         {slides.map((_, index) => (
-          <button
+          <motion.button
             key={index}
-            onClick={() => setCurrent(index)}
-            className={cn(
-              "w-2 h-2 rounded-full transition-all cursor-pointer",
-              index === current ? "bg-orange-500 scale-125" : "bg-gray-300"
-            )}
+            onClick={() => emblaApi?.scrollTo(index)}
+            className={`h-2 w-2 rounded-full transition-all duration-300 cursor-pointer ${
+              activeIndex === index ? "bg-orange-500 w-3" : "bg-gray-300"
+            }`}
+            whileHover={{ scale: 1.2 }}
           />
         ))}
       </div>
