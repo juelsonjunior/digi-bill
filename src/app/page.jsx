@@ -5,6 +5,7 @@ import { FeaturedProduct } from "@/components/featuredProduct";
 import { Products } from "@/components/products";
 import { Main } from "@/components/template/main";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 
 export default function Home() {
   const [qtdProducts] = useState(8);
@@ -12,18 +13,25 @@ export default function Home() {
     <Main>
       <div className="max-w-[1000px] mx-auto py-4 flex flex-col gap-10">
         <AutoCarousel />
-        <div className="flex flex-col gap-6">
-          <h1 className="text-lg font-bold">Produtos populares</h1>
-          <div className="grid grid-cols-4 gap-4">
+        <div className="flex flex-col gap-6 w-full">
+          <h1 className="text-lg font-bold text-center sm:text-left">
+            Produtos populares
+          </h1>
+          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {[...Array(qtdProducts)].map((_, index) => (
               <Products key={index} />
             ))}
           </div>
 
           <div className="flex justify-center items-center mt-10">
-            <button className="border border-gray-400 flex transition duration-300 hover:bg-gray-400/20 px-10 py-2 cursor-pointer rounded-sm text-gray-500">
+            <Button
+              variant="outline"
+              className={
+                "rounded-sm text-xs px-10 py-5 cursor-pointer transition duration-300 ease-in-out"
+              }
+            >
               Ver mais
-            </button>
+            </Button>
           </div>
         </div>
         <div className="flex flex-col gap-6">
