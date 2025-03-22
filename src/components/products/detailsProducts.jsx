@@ -1,17 +1,17 @@
 import { Button } from "@/components/ui/button";
 import { IconStarFilled } from "@tabler/icons-react";
 import Image from "next/image";
+import Link from "next/link";
 
 export function DetailsProduct() {
   return (
     <div className="flex flex-col md:flex-row gap-8">
-      
       <div className="flex flex-col items-center md:w-1/3 gap-3">
-      <Image
+        <Image
           src="https://fakeimg.pl/300x300/"
           alt="Imagem do Produto"
-          width={300}  
-          height={200} 
+          width={300}
+          height={200}
           className="rounded-md object-cover"
         />
         <div className="flex gap-3">
@@ -67,12 +67,14 @@ export function DetailsProduct() {
 
         {/* Botões de ação */}
         <div className="mt-6 flex gap-4 flex-col sm:flex-row md:flex-row lg:flex-row">
-          <Button
-            variant="outline"
-            className="rounded-full text-sm px-6 py-2 cursor-pointer transition duration-300 ease-in-out"
-          >
-            Adicionar ao carinho
-          </Button>
+          <Link href="/cart">
+            <Button
+              variant="outline"
+              className="rounded-full text-sm px-6 py-2 cursor-pointer transition duration-300 ease-in-out"
+            >
+              Adicionar ao carinho
+            </Button>
+          </Link>
           <Button className="rounded-full text-sm px-6 py-2 transition duration-300 ease-in-out">
             Comprar já
           </Button>
