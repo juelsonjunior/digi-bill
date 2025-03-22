@@ -2,7 +2,7 @@ import { CardProduct } from "./cardProducts";
 
 export function Products() {
   return (
-    <div className="h-full">
+    <div className="h-full w-full max-w-xs md:max-w-none">
       <CardProduct
         title="Bose QuietComfort 45"
         description="The Bose QuietComfort 45 headp"
