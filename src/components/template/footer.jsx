@@ -13,7 +13,7 @@ export function Footer() {
           </p>
         </div>
         <div className="flex flex-col gap-4">
-          <h4 className="font-bold">Company</h4>
+          <h4 className="font-bold">Links</h4>
           <ul className="flex flex-col gap-3">
             <li className="text-gray-500 text-sm">Início</li>
             <li className="text-gray-500 text-sm">Sobre Nós</li>
@@ -21,7 +21,7 @@ export function Footer() {
           </ul>
         </div>
         <div className="flex flex-col gap-4">
-          <h4 className="font-bold">Get in touch</h4>
+          <h4 className="font-bold">Entre em contato</h4>
           <p className="text-gray-500 text-sm">(+244) 999 999 999</p>
           <p className="text-gray-500 text-sm">contact@digibill.com</p>
         </div>
