@@ -1,4 +1,4 @@
-import { ThemeProvider } from "@/components/theme.provider";
+import { ThemeProvider } from "@/components/theme/theme.provider";
 import "./globals.css";
 
 export const metadata = {
