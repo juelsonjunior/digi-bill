@@ -1,26 +1,97 @@
-
-import { IconSearch } from "@tabler/icons-react";
-import { IconUser } from "@tabler/icons-react";
+"use client";
+import { useState } from "react";
+import { IconUser, IconMenu2, IconX } from "@tabler/icons-react";
 import { NavLink } from "./navlink";
 import { ToggleTheme } from "../toggle-theme";
+import { SearchBar } from "../search";
+import { Button } from "@/components/ui/button";
 
 export function Navbar() {
-  return (
-    <div className="flex justify-between items-center py-4 max-w-[1000px] mx-auto">
-      <h1 className="text-2xl font-bold"><span className="text-orange-500">D</span>igiBill</h1>
+  const [menuOpen, setMenuOpen] = useState(false);
 
-      <div className="flex justify-between gap-10">
+  return (
+    <div className="relative w-full">
+      {/* NAVBAR PRINCIPAL */}
+      <div className="flex justify-between items-center py-4 px-6 max-w-[1000px] mx-auto relative z-50">
+        {/* LOGO (Sempre visível) */}
+        <h1 className="text-2xl font-bold text-black dark:text-white">
+          <span className="text-orange-500">D</span>igiBill
+        </h1>
+
+        {/* MENU DESKTOP */}
+        <div className="hidden md:flex justify-between gap-10">
+          <NavLink href="/" text="Inicio" />
+          <NavLink href="/all-products" text="Loja" />
+          <NavLink href="" text="Sobre Nós" />
+          <NavLink href="" text="Contactos" />
+        </div>
+
+        {/* ÍCONES DIREITA (Desktop) */}
+        <div className="hidden md:flex justify-between items-center gap-6">
+          <div className="flex items-center gap-2 cursor-pointer">
+            <SearchBar />
+          </div>
+          <div className="flex items-center gap-2 cursor-pointer">
+            <span className="text-sm">Perfil</span>
+            <IconUser stroke={1} size={20} />
+          </div>
+          <ToggleTheme />
+        </div>
+
+        {/* BOTÃO MENU HAMBÚRGUER (Sempre visível) */}
+        <div
+          className="md:hidden absolute top-5 right-6 z-[110]"
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
+          {menuOpen ? (
+            <Button variant="outline">
+              <IconX size={30}/>
+            </Button>
+          ) : (
+            <Button variant="outline">
+              <IconMenu2 size={30} />
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {/* MENU RESPONSIVO */}
+      <div
+        className={`fixed inset-0 bg-black bg-opacity-90 flex flex-col items-center justify-center gap-8 text-white text-lg transition-all duration-300 md:hidden ${
+          menuOpen
+            ? "opacity-100 visible z-[100]"
+            : "opacity-0 invisible z-[-1]"
+        }`}
+      >
+        {/* Logo e Botão de Fechar (Mantidos no topo) */}
+        <div className="absolute top-4 left-4 flex items-center gap-2">
+          <h1 className="text-2xl font-bold">
+            <span className="text-orange-500">D</span>igiBill
+          </h1>
+        </div>
+
+        {/* Botão de Fechar no topo direito */}
+        <button
+          className="absolute top-4 right-4 text-white"
+          onClick={() => setMenuOpen(false)}
+        >
+          <IconX size={30} />
+        </button>
+
+        {/* Opções do Menu */}
         <NavLink href="/" text="Inicio" />
         <NavLink href="/all-products" text="Loja" />
         <NavLink href="" text="Sobre Nós" />
         <NavLink href="" text="Contactos" />
-      </div>
 
-      <div className="flex justify-between items-center gap-3">
-        <IconSearch stroke={1} size={20} className="cursor-pointer" />
-        <IconUser stroke={1} size={20} className="cursor-pointer" />
-        <span className="cursor-pointer">Perfil</span>
-        <ToggleTheme/>
+        {/* ÍCONES NO MENU MOBILE */}
+        <div className="flex flex-col items-center gap-4 mt-6">
+          <SearchBar />
+          <div className="flex items-center gap-3 cursor-pointer p-2 px-4 bg-gray-800 rounded-lg">
+            <IconUser stroke={1} size={24} />
+            <span className="text-white">Perfil</span>
+          </div>
+        </div>
       </div>
     </div>
   );
