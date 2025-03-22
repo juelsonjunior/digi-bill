@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { IconUser, IconMenu2, IconX } from "@tabler/icons-react";
 import { NavLink } from "./navlink";
-import { ToggleTheme } from "../toggle-theme";
+import { ToggleTheme } from "../theme/toggle-theme";
 import { SearchBar } from "../search";
 import { Button } from "@/components/ui/button";
 
@@ -21,7 +21,7 @@ export function Navbar() {
         {/* MENU DESKTOP */}
         <div className="hidden md:flex justify-between gap-10">
           <NavLink href="/" text="Inicio" />
-          <NavLink href="/all-products" text="Loja" />
+          <NavLink href="/product" text="Loja" />
           <NavLink href="" text="Sobre Nós" />
           <NavLink href="" text="Contactos" />
         </div>
@@ -32,23 +32,23 @@ export function Navbar() {
             <SearchBar />
           </div>
           <div className="flex items-center gap-2 cursor-pointer">
-            <span className="text-sm">Perfil</span>
             <IconUser stroke={1} size={20} />
+            <span className="text-sm">Perfil</span>
           </div>
           <ToggleTheme />
         </div>
 
         {/* BOTÃO MENU HAMBÚRGUER (Sempre visível) */}
         <div
-          className="md:hidden absolute top-5 right-6 z-[110]"
+          className="md:hidden absolute top-5 right-6 z-[110] cursor-pointer"
           onClick={() => setMenuOpen(!menuOpen)}
         >
           {menuOpen ? (
-            <Button variant="outline">
-              <IconX size={30}/>
+            <Button variant="outline" className="cursor-pointer">
+              <IconX size={30} />
             </Button>
           ) : (
-            <Button variant="outline">
+            <Button variant="outline" className="cursor-pointer">
               <IconMenu2 size={30} />
             </Button>
           )}
@@ -85,12 +85,15 @@ export function Navbar() {
         <NavLink href="" text="Contactos" />
 
         {/* ÍCONES NO MENU MOBILE */}
-        <div className="flex flex-col items-center gap-4 mt-6">
+        <div className="flex flex-col items-center justify-center gap-4 mt-6">
           <SearchBar />
-          <div className="flex items-center gap-3 cursor-pointer p-2 px-4 bg-gray-800 rounded-lg">
+          <Button
+            variant="outline"
+            className="rounded-full text-xs sm:text-sm px-4 py-2 cursor-pointer transition duration-300 ease-in-out"
+          >
             <IconUser stroke={1} size={24} />
             <span className="text-white">Perfil</span>
-          </div>
+          </Button>
         </div>
       </div>
     </div>
