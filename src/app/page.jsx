@@ -10,7 +10,6 @@ import Link from "next/link";
 
 export default function Home() {
   const [qtdProducts] = useState(8);
-  const [qtdfeaured] = useState(3);
   return (
     <Main>
       <div className="max-w-[1000px] mx-auto py-4 flex flex-col gap-10">
@@ -43,9 +42,9 @@ export default function Home() {
             Produtos em Destaque
           </h1>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-            {[...Array(qtdfeaured)].map((_, index) => (
-              <FeaturedProduct key={index} />
-            ))}
+            <FeaturedProduct img="/feature1.webp" title="Som incomparável" description="Experimente áudio cristalino com fones de ouvido premium"/>
+            <FeaturedProduct img="/feature2.webp" title="Fique conectado" description="Fones de ouvido compactos e elegantes para qualquer ocasião."/>
+            <FeaturedProduct img="/feature3.webp" title="Poder em cada pixel" description="Shop the latest laptops for work, gaming, and more."/>
           </div>
         </div>
         <Ads />
