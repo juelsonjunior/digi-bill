@@ -4,7 +4,12 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "i.imgur.com", // Substitua pelo domínio da sua imagem
+        hostname: "i.imgur.com",
+      },
+      {
+        protocol: "https",
+        hostname: "fakeimg.pl",
+        pathname: "/**",
       },
     ],
   },
