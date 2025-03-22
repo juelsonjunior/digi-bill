@@ -7,7 +7,7 @@ export default function DetailsProducts() {
   const [qtdProducts] = useState(4);
 
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col gap-5">
       <DetailsProduct />
 
       <div className="flex flex-col gap-5">
