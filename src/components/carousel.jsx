@@ -9,21 +9,21 @@ import Image from "next/image";
 
 const slides = [
   {
-    title: "Experience Pure Sound – Your Perfect Headphones Awaits!",
-    subtitle: "Limited Time Offer 30% Off",
-    button: "Buy now",
+    title: "Experimente o som puro – seus fones de ouvido perfeitos estão esperando por você!",
+    subtitle: "Oferta por tempo limitado 30% de desconto",
+    button: "Compra já",
     image: "https://i.imgur.com/exemplo.png",
   },
   {
-    title: "Discover the Future of Audio – Crystal Clear and Powerful!",
+    title: "Descubra o futuro do áudio – cristalino e poderoso!",
     subtitle: "Exclusive Offer for Music Lovers",
-    button: "Buy now",
+    button: "Compra já",
     image: "/headphone2.png",
   },
   {
-    title: "Feel the Beat – Immerse in Sound!",
-    subtitle: "Top-notch Sound Quality Guaranteed",
-    button: "Explore",
+    title: "Oferta exclusiva para amantes da músicaSinta a batida – mergulhe no som!",
+    subtitle: "Qualidade de som de primeira qualidade garantida",
+    button: "Explorar",
     image: "/headphone3.png",
   },
 ];
@@ -80,7 +80,7 @@ export function AutoCarousel() {
                       href="#"
                       className="text-gray-600 dark:text-gray-300 font-medium hover:underline flex items-center gap-2"
                     >
-                      Find more <span>&rarr;</span>
+                      Saber mais <span>&rarr;</span>
                     </a>
                   </div>
                 </div>
