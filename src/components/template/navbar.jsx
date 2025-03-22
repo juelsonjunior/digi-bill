@@ -95,6 +95,9 @@ export function Navbar() {
           <Button
             variant="outline"
             className="rounded-full text-xs sm:text-sm px-4 py-2 cursor-pointer transition duration-300 ease-in-out"
+            onClick={() => {
+              setIsModalOpen(true), setMenuOpen(!menuOpen);
+            }}
           >
             <IconUser stroke={1} size={24} />
             <span>Conta</span>
