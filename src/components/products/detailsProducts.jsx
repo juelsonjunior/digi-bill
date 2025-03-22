@@ -5,7 +5,7 @@ import Image from "next/image";
 export function DetailsProduct() {
   return (
     <div className="flex flex-col md:flex-row gap-8">
-      {/* Imagem do Produto */}
+      
       <div className="flex flex-col items-center md:w-1/3 gap-3">
       <Image
           src="https://fakeimg.pl/300x300/"
@@ -32,7 +32,6 @@ export function DetailsProduct() {
         </div>
       </div>
 
-      {/* Detalhes do Produto */}
       <div className="flex flex-col md:w-2/3">
         <h3 className="text-2xl font-bold text-gray-800 dark:text-white">
           Nome do produto
