@@ -6,13 +6,13 @@ export function Ads() {
       <div className="relative w-full h-[250px] md:h-[350px] bg-gray-100 dark:bg-gray-900 flex items-center justify-center px-6 md:px-12">
         <div className="max-w-lg text-center flex flex-col items-center justify-center gap-4">
           <h2 className="text-3xl font-bold text-gray-800 dark:text-white">
-            Level Up Your Gaming Experience
+          Anúncios sobre produto
           </h2>
           <p className="text-sm text-gray-500 dark:text-gray-300 font-medium">
-            From immersive sound to precise controls—everything you need to win
+          Lorem ipsum dolor sit amet, consectetur adipisicing elit.
           </p>
           <Button className="px-6 py-3 rounded-md text-sm shadow-lg cursor-pointer transition duration-300 ease-in-out bg-primary hover:bg-opacity-90">
-            Comprar agora
+            Comprar já
           </Button>
         </div>
       </div>
