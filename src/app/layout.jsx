@@ -1,5 +1,6 @@
 import { ThemeProvider } from "@/components/theme/theme.provider";
 import "./globals.css";
+import { Toaster } from "sonner";
 
 export const metadata = {
   title: "DigiBill",
@@ -17,6 +18,7 @@ export default function RootLayout({ children }) {
           disableTransitionOnChange
         >
           {children}
+          <Toaster position="top-center" richColors />
         </ThemeProvider>
       </body>
     </html>
