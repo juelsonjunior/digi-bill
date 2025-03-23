@@ -1,4 +1,7 @@
+import { SignIn, SignInWithGoogle, signUp } from "@/utils/authUser";
+import { translateMsgFirebase } from "@/utils/translateMsgFirebase";
 import React, { useState } from "react";
+import { toast } from "sonner";
 
 export function AuthModal({ isOpen, onClose }) {
   const [isSignUp, setIsSignUp] = useState(false);
@@ -13,12 +16,39 @@ export function AuthModal({ isOpen, onClose }) {
     setSignUpData({ ...signUpData, [e.target.name]: e.target.value });
   };
 
+  const handleSignUpSubmit = async (e) => {
+    e.preventDefault();
+    const response = await signUp(signUpData.email, signUpData.password);
+    if (response.success) {
+      setSignUpData({ email: "", password: "" });
+      toast.success(response.message); // Exibe mensagem de sucesso
+    } else {
+      const translateMsg = translateMsgFirebase(response.message);
+      toast.error(translateMsg); // Exibe mensagem de erro
+    }
+  };
+
+  const handleSignInSubmit = async (e) => {
+    e.preventDefault();
+    const response = await SignIn(loginData.email, loginData.password);
+    if (response.success) {
+      setLoginData({ email: "", password: "" });
+      toast.success(response.message); // Exibe mensagem de sucesso
+    } else {
+      const translateMsg = translateMsgFirebase(response.message);
+      toast.error(translateMsg); // Exibe mensagem de erro
+    }
+  };
+
   if (!isOpen) return null; // Não renderizar o modal se não estiver aberto
 
   return (
     <div className="fixed inset-0 bg-black/60 flex justify-center items-center z-50">
       <div className="relative bg-gray-100 dark:bg-gray-900 p-8 rounded-lg w-full max-w-sm">
-        <button onClick={onClose} className="absolute top-4 right-4 cursor-pointer">
+        <button
+          onClick={onClose}
+          className="absolute top-4 right-4 cursor-pointer"
+        >
           X
         </button>
 
@@ -34,6 +64,7 @@ export function AuthModal({ isOpen, onClose }) {
         {!isSignUp && (
           <button
             type="button"
+            onClick={SignInWithGoogle}
             className="w-full flex items-center justify-center gap-2 p-2 mb-4 rounded-sm shadow-lg cursor-pointer hover:bg-gray-200/15  ease-in-out duration-300"
           >
             <img
@@ -47,7 +78,7 @@ export function AuthModal({ isOpen, onClose }) {
 
         {/* Formulário de Login */}
         {!isSignUp && (
-          <form className="space-y-4">
+          <form onSubmit={handleSignInSubmit} className="space-y-4">
             <div className="flex flex-col gap-2">
               <label className="text-sm">Email</label>
               <input
@@ -87,7 +118,7 @@ export function AuthModal({ isOpen, onClose }) {
 
         {/* Formulário de Cadastro */}
         {isSignUp && (
-          <form className="space-y-4">
+          <form onSubmit={handleSignUpSubmit} className="space-y-4">
             <div className="flex flex-col">
               <label className="text-sm">Email</label>
               <input
