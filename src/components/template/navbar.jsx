@@ -15,7 +15,7 @@ export function Navbar() {
     <div className="relative w-full">
       {/* NAVBAR PRINCIPAL */}
       <div className="flex justify-between items-center py-4 max-w-[1000px] mx-auto relative z-50">
-        {/* LOGO (Sempre visível) */}
+        {/* LOGO */}
         <h1 className="text-2xl font-bold text-black dark:text-white">
           <span className="text-orange-500">D</span>igiBill
         </h1>
@@ -33,6 +33,7 @@ export function Navbar() {
           <div className="flex items-center gap-2 cursor-pointer">
             <SearchBar />
           </div>
+
           <button
             className="flex items-center gap-2 cursor-pointer"
             onClick={() => setIsModalOpen(true)}
@@ -40,10 +41,11 @@ export function Navbar() {
             <IconUser stroke={1} size={20} />
             <span className="text-sm">Conta</span>
           </button>
+
           <ToggleTheme />
         </div>
 
-        {/* BOTÃO MENU HAMBÚRGUER*/}
+        {/* BOTÃO MENU HAMBÚRGUER */}
         <div
           className="md:hidden absolute top-5 right-6 z-[110] cursor-pointer"
           onClick={() => setMenuOpen(!menuOpen)}
@@ -68,14 +70,13 @@ export function Navbar() {
             : "opacity-0 invisible z-[-1]"
         }`}
       >
-        {/* Logo e Botão de Fechar (Mantidos no topo) */}
+        {/* Logo e Botão de Fechar */}
         <div className="absolute top-4 left-4 flex items-center gap-2">
           <h1 className="text-2xl font-bold">
             <span className="text-orange-500">D</span>igiBill
           </h1>
         </div>
 
-        {/* Botão de Fechar no topo direito */}
         <button
           className="absolute top-4 right-4 text-white cursor-pointer"
           onClick={() => setMenuOpen(false)}
@@ -92,6 +93,7 @@ export function Navbar() {
         {/* ÍCONES NO MENU MOBILE */}
         <div className="flex flex-col items-center justify-center gap-4 mt-6">
           <SearchBar />
+
           <Button
             variant="outline"
             className="rounded-full text-xs sm:text-sm px-4 py-2 cursor-pointer transition duration-300 ease-in-out"
@@ -104,6 +106,7 @@ export function Navbar() {
           </Button>
         </div>
       </div>
+
       <AuthModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
     </div>
   );
