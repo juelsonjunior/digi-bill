@@ -22,13 +22,13 @@ export function AuthModal({ isOpen, onClose }) {
         </h2>
 
         {!isSignUpMode && (
-          <button onClick={handleGoogleLogin} className="w-full p-2 mb-4 bg-gray-300/10 rounded-sm flex justify-center items-center gap-1 cursor-pointer">
+          <button className="w-full p-2 mb-4 bg-gray-300/10 rounded-sm flex justify-center items-center gap-1 cursor-pointer">
             <IconBrandGoogleFilled size={20} className="text-orange-500"/>
             <span>Login com Google</span>
           </button>
         )}
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4 mt-10">
+        <form className="flex flex-col gap-4 mt-10">
           <input
             type="email"
             name="email"
