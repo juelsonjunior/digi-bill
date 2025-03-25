@@ -18,7 +18,6 @@ export default function Home() {
           <h1 className="text-lg font-bold text-center sm:text-left">
             Produtos populares
           </h1>
-          <Link href="/dashboard" className="text-orange-500">Acessar o Dashboard (Privado)</Link>
           <div className="grid grid-cols-1 place-items-center md:place-items-start sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {[...Array(qtdProducts)].map((_, index) => (
               <Products key={index} />
