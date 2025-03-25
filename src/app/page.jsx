@@ -1,7 +1,7 @@
 "use client";
 import { Ads } from "@/components/ads";
 import { AutoCarousel } from "@/components/carousel";
-import { FeaturedProduct } from "@/components/featured/featuredProduct";
+import { FeaturedProduct } from "@/components/featuredProduct";
 import { Products } from "@/components/products/products";
 import { Main } from "@/components/template/main";
 import { useState } from "react";
