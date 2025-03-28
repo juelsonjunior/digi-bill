@@ -1,0 +1,142 @@
+[
+    {
+      "title": "Fone de Ouvido Bluetooth",
+      "description": "Fone de ouvido sem fio com cancelamento de ruído.",
+      "price": 150,
+      "avaliation": 4,
+      "imgUrl": "fone-bluetooth.jpg"
+    },
+    {
+      "title": "Smartwatch Esportivo",
+      "description": "Relógio inteligente com monitoramento de frequência cardíaca e GPS.",
+      "price": 250,
+      "avaliation": 5,
+      "imgUrl": "smartwatch.jpg"
+    },
+    {
+      "title": "Teclado Mecânico Gamer",
+      "description": "Teclado mecânico com iluminação RGB e teclas programáveis.",
+      "price": 120,
+      "avaliation": 4,
+      "imgUrl": "teclado-gamer.jpg"
+    },
+    {
+      "title": "Mouse Sem Fio Ergonômico",
+      "description": "Mouse sem fio com design ergonômico para maior conforto.",
+      "price": 80,
+      "avaliation": 3,
+      "imgUrl": "mouse-ergonomico.jpg"
+    },
+    {
+      "title": "Webcam Full HD",
+      "description": "Webcam com resolução Full HD para videoconferências.",
+      "price": 90,
+      "avaliation": 4,
+      "imgUrl": "webcam.jpg"
+    },
+    {
+      "title": "Impressora Multifuncional",
+      "description": "Impressora multifuncional com Wi-Fi e impressão frente e verso.",
+      "price": 300,
+      "avaliation": 5,
+      "imgUrl": "impressora.jpg"
+    },
+    {
+      "title": "Roteador Wi-Fi 6",
+      "description": "Roteador Wi-Fi 6 com alta velocidade e cobertura.",
+      "price": 180,
+      "avaliation": 4,
+      "imgUrl": "roteador.jpg"
+    },
+    {
+      "title": "SSD Externo 1TB",
+      "description": "SSD externo com 1TB de armazenamento e alta velocidade.",
+      "price": 200,
+      "avaliation": 5,
+      "imgUrl": "ssd-externo.jpg"
+    },
+    {
+      "title": "Monitor Ultrawide 34\"",
+      "description": "Monitor ultrawide com 34 polegadas e alta resolução.",
+      "price": 400,
+      "avaliation": 4,
+      "imgUrl": "monitor-ultrawide.jpg"
+    },
+    {
+      "title": "Cadeira Gamer Ergonômica",
+      "description": "Cadeira gamer com design ergonômico e ajuste de altura.",
+      "price": 280,
+      "avaliation": 5,
+      "imgUrl": "cadeira-gamer.jpg"
+    },
+    {
+      "title": "Smartphone Android",
+      "description": "Smartphone com câmera tripla e bateria de longa duração.",
+      "price": 350,
+      "avaliation": 4,
+      "imgUrl": "smartphone.jpg"
+    },
+    {
+      "title": "Tablet Android",
+      "description": "Tablet com tela de 10 polegadas e processador octa-core.",
+      "price": 220,
+      "avaliation": 3,
+      "imgUrl": "tablet.jpg"
+    },
+    {
+      "title": "Notebook Ultrabook",
+      "description": "Notebook ultraleve com processador Intel Core i7 e SSD.",
+      "price": 800,
+      "avaliation": 5,
+      "imgUrl": "notebook.jpg"
+    },
+    {
+      "title": "Console de Videogame",
+      "description": "Console de videogame com gráficos de última geração.",
+      "price": 500,
+      "avaliation": 4,
+      "imgUrl": "console.jpg"
+    },
+    {
+      "title": "Câmera Mirrorless",
+      "description": "Câmera mirrorless com sensor full-frame e gravação 4K.",
+      "price": 1200,
+      "avaliation": 5,
+      "imgUrl": "camera.jpg"
+    },
+    {
+      "title": "Drone com Câmera 4K",
+      "description": "Drone com câmera 4K e GPS integrado.",
+      "price": 600,
+      "avaliation": 4,
+      "imgUrl": "drone.jpg"
+    },
+    {
+      "title": "Aspirador de Pó Robô",
+      "description": "Aspirador de pó robô com mapeamento inteligente e controle por aplicativo.",
+      "price": 380,
+      "avaliation": 3,
+      "imgUrl": "aspirador.jpg"
+    },
+    {
+      "title": "Purificador de Ar",
+      "description": "Purificador de ar com filtro HEPA e sensor de qualidade do ar.",
+      "price": 250,
+      "avaliation": 4,
+      "imgUrl": "purificador.jpg"
+    },
+    {
+      "title": "Ferramenta Multiuso",
+      "description": "Ferramenta multiuso com lâminas e acessórios variados.",
+      "price": 70,
+      "avaliation": 5,
+      "imgUrl": "ferramenta.jpg"
+    },
+    {
+      "title": "Livro de Ficção Científica",
+      "description": "Livro de ficção científica com história emocionante.",
+      "price": 30,
+      "avaliation": 4,
+      "imgUrl": "livro.jpg"
+    }
+  ]
