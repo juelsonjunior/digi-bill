@@ -4,12 +4,44 @@ import { AutoCarousel } from "@/components/carousel";
 import { FeaturedProduct } from "@/components/featuredProduct";
 import { Products } from "@/components/products/products";
 import { Main } from "@/components/template/main";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { getAllProducts } from "@/service/db";
+import { toast } from "sonner";
 
 export default function Home() {
-  const [qtdProducts] = useState(8);
+  const [products, setproducts] = useState([]);
+  const [loading, setloading] = useState(true);
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const querySnapShot = await getAllProducts();
+        console.log("teste", querySnapShot);
+
+        if (querySnapShot instanceof Error) {
+          toast(querySnapShot.message || querySnapShot.toString());
+        } else {
+          const productsList = querySnapShot.docs.map((doc) => ({
+            id: doc.id,
+            ...doc.data(),
+          }));
+          setproducts(productsList);
+        }
+      } catch (error) {
+        toast(error.message || error.toString());
+      } finally {
+        setloading(false);
+      }
+    };
+    fetchProducts();
+  }, []);
+
+  if (loading) {
+    return <p>Carregando produtos...</p>;
+  }
+
   return (
     <Main>
       <div className="max-w-[1000px] mx-auto py-4 flex flex-col gap-10">
@@ -19,8 +51,8 @@ export default function Home() {
             Produtos populares
           </h1>
           <div className="grid grid-cols-1 place-items-center md:place-items-start sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {[...Array(qtdProducts)].map((_, index) => (
-              <Products key={index} />
+            {products.map((product) => (
+              <Products key={product.id} product={product} />
             ))}
           </div>
 
@@ -42,9 +74,21 @@ export default function Home() {
             Produtos em Destaque
           </h1>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-            <FeaturedProduct img="/feature1.webp" title="Som incomparável" description="Experimente áudio cristalino com fones de ouvido premium"/>
-            <FeaturedProduct img="/feature2.webp" title="Fique conectado" description="Fones de ouvido compactos e elegantes para qualquer ocasião."/>
-            <FeaturedProduct img="/feature3.webp" title="Poder em cada pixel" description="Shop the latest laptops for work, gaming, and more."/>
+            <FeaturedProduct
+              img="/feature1.webp"
+              title="Som incomparável"
+              description="Experimente áudio cristalino com fones de ouvido premium"
+            />
+            <FeaturedProduct
+              img="/feature2.webp"
+              title="Fique conectado"
+              description="Fones de ouvido compactos e elegantes para qualquer ocasião."
+            />
+            <FeaturedProduct
+              img="/feature3.webp"
+              title="Poder em cada pixel"
+              description="Shop the latest laptops for work, gaming, and more."
+            />
           </div>
         </div>
         <Ads />
