@@ -3,7 +3,7 @@ import { IconStarFilled } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 
-export function Products() {
+export function Products({ product }) {
   return (
     <div className="w-full max-w-[300px] rounded-lg flex flex-col">
       {/* Imagem */}
@@ -12,19 +12,25 @@ export function Products() {
       {/* Informações do Produto */}
       <div className="mt-3 flex-1">
         <h4 className="font-bold text-lg sm:text-xl text-gray-900 dark:text-white">
-          Nome produto
+          {product.title}
         </h4>
         <p className="text-sm text-gray-600 dark:text-gray-300">
-          teste de descrição do produto mano
+          {product.description}
         </p>
 
         {/* Avaliação */}
         <div className="flex items-center gap-2 mt-2">
-          <span className="text-sm text-gray-700 dark:text-gray-300">3.5</span>
+          <span className="text-sm text-gray-700 dark:text-gray-300">
+            {product.avaliation}
+          </span>
           <div className="flex gap-1">
-            <IconStarFilled size={15} className="text-yellow-500" />
-            <IconStarFilled size={15} className="text-yellow-500" />
-            <IconStarFilled size={15} className="text-yellow-500" />
+            {[...Array(Math.min(product.avaliation, 5))].map((_, index) => (
+              <IconStarFilled
+                key={index}
+                size={15}
+                className="text-yellow-500"
+              />
+            ))}
           </div>
         </div>
       </div>
@@ -32,7 +38,7 @@ export function Products() {
       {/* Preço e Botão */}
       <div className="flex justify-between items-center mt-3">
         <p className="font-bold text-lg text-gray-900 dark:text-white">
-          1000Kz
+          {product.price}Kz
         </p>
         <Link href="/product/78">
           <Button
