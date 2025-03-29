@@ -6,7 +6,7 @@ import { useProducts } from "@/hooks/useProducts";
 import { useParams } from "next/navigation";
 
 export default function DetailsProducts() {
-  const { loading, products } = useProducts({});
+  const { loading, products } = useProducts({ qtdProducts: 4 });
   const params = useParams()
   const { productData } = useProducById({ idProduct: params.id });
   
