@@ -17,7 +17,7 @@ export function Products({ product }) {
           {product.title}
         </h4>
         <p className="text-sm text-gray-600 dark:text-gray-300">
-          {product.description}
+          {product.description.toFixed(1)}
         </p>
 
         {/* Avaliação */}
