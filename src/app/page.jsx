@@ -31,7 +31,7 @@ export default function Home() {
           </div>
 
           <div className="flex justify-center items-center mt-10">
-            <Link href={"/all-products"}>
+            <Link href="/product">
               <Button
                 variant="outline"
                 className={
