@@ -4,39 +4,13 @@ import { AutoCarousel } from "@/components/carousel";
 import { FeaturedProduct } from "@/components/featuredProduct";
 import { Products } from "@/components/products/products";
 import { Main } from "@/components/template/main";
-import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { getAllProducts } from "@/service/db";
-import { toast } from "sonner";
+
+import { useProducts } from "@/hooks/useProducts";
 
 export default function Home() {
-  const [products, setproducts] = useState([]);
-  const [loading, setloading] = useState(true);
-
-  useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        const querySnapShot = await getAllProducts();
-        console.log("teste", querySnapShot);
-
-        if (querySnapShot instanceof Error) {
-          toast(querySnapShot.message || querySnapShot.toString());
-        } else {
-          const productsList = querySnapShot.docs.map((doc) => ({
-            id: doc.id,
-            ...doc.data(),
-          }));
-          setproducts(productsList);
-        }
-      } catch (error) {
-        toast(error.message || error.toString());
-      } finally {
-        setloading(false);
-      }
-    };
-    fetchProducts();
-  }, []);
+  const { loading, products } = useProducts({ qtdProducts: 6 });
 
   if (loading) {
     return <p>Carregando produtos...</p>;
