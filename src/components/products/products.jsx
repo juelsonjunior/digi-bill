@@ -2,8 +2,10 @@
 import { IconStarFilled } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { useState } from "react";
 
 export function Products({ product }) {
+  const [baseStarAvaliation] = useState(5);
   return (
     <div className="w-full max-w-[300px] rounded-lg flex flex-col">
       {/* Imagem */}
@@ -19,18 +21,31 @@ export function Products({ product }) {
         </p>
 
         {/* Avaliação */}
-        <div className="flex items-center gap-2 mt-2">
-          <span className="text-sm text-gray-700 dark:text-gray-300">
-            {product.avaliation}
-          </span>
-          <div className="flex gap-1">
-            {[...Array(Math.min(product.avaliation, 5))].map((_, index) => (
-              <IconStarFilled
-                key={index}
-                size={15}
-                className="text-yellow-500"
-              />
-            ))}
+        <div className="relative">
+          <div className="flex gap-2 mt-2">
+            <span className="text-sm text-gray-700 dark:text-gray-300">
+              {product.avaliation}
+            </span>
+            <div className="relative  flex items-center justify-between">
+              <div className="absolute z-10 flex">
+                {[...Array(Math.min(product.avaliation, 5))].map((_, index) => (
+                  <IconStarFilled
+                    key={index}
+                    size={15}
+                    className="text-yellow-500"
+                  />
+                ))}
+              </div>
+              <div className="absolute flex">
+                {[...Array(baseStarAvaliation)].map((_, index) => (
+                  <IconStarFilled
+                    key={index}
+                    size={15}
+                    className="text-yellow-200"
+                  />
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -40,7 +55,7 @@ export function Products({ product }) {
         <p className="font-bold text-lg text-gray-900 dark:text-white">
           {product.price}Kz
         </p>
-        <Link href="/product/78">
+        <Link href={`/product/${product.id}`}>
           <Button
             variant="outline"
             className="rounded-full text-xs sm:text-sm px-4 py-2 cursor-pointer transition duration-300 ease-in-out"
