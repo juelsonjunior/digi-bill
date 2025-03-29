@@ -1,5 +1,6 @@
 "use client";
 import { Button } from "@/components/ui/button";
+import { formatTitleProduct } from "@/utils/formatTitleProducts";
 import { IconStarFilled } from "@tabler/icons-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -42,7 +43,7 @@ export function DetailsProduct({ product }) {
 
       <div className="flex flex-col md:w-2/3">
         <h3 className="text-2xl font-bold text-gray-800 dark:text-white">
-          {product.title}
+          {formatTitleProduct(product.title)}
         </h3>
 
         {/* Avaliação */}
@@ -78,7 +79,7 @@ export function DetailsProduct({ product }) {
 
         {/* Descrição */}
         <p className="mt-4 text-gray-600 dark:text-gray-300 text-justify">
-          {product.decription}
+          {product.description}
         </p>
 
         {/* Preços */}

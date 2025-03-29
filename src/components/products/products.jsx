@@ -3,6 +3,7 @@ import { IconStarFilled } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useState } from "react";
+import { formatTitleProduct } from "@/utils/formatTitleProducts";
 
 export function Products({ product }) {
   const [baseStarAvaliation] = useState(5);
@@ -14,7 +15,7 @@ export function Products({ product }) {
       {/* Informações do Produto */}
       <div className="mt-3 flex-1">
         <h4 className="font-bold text-lg sm:text-xl text-gray-900 dark:text-white">
-          {product.title}
+          {formatTitleProduct(product.title)}
         </h4>
         <p className="text-sm text-gray-600 dark:text-gray-300">
           {product.description}
