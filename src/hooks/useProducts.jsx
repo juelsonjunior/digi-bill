@@ -1,6 +1,6 @@
 "use client";
 import { toast } from "sonner";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { getAllProducts } from "@/service/db";
 
 export function useProducts({ qtdProducts }) {
@@ -10,22 +10,9 @@ export function useProducts({ qtdProducts }) {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        let querySnapShot;
+        const productsList = await getAllProducts(qtdProducts);
+        setproducts(productsList || []);
         
-        if (qtdProducts) {
-          querySnapShot = await getAllProducts();
-        }
-        querySnapShot = await getAllProducts(qtdProducts);
-        
-        if (querySnapShot instanceof Error) {
-          toast(querySnapShot.message || querySnapShot.toString());
-        } else {
-          const productsList = querySnapShot.docs.map((doc) => ({
-            id: doc.id,
-            ...doc.data(),
-          }));
-          setproducts(productsList);
-        }
       } catch (error) {
         toast(error.message || error.toString());
       } finally {
