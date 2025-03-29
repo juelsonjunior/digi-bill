@@ -24,7 +24,7 @@ export function Products({ product }) {
         <div className="relative">
           <div className="flex gap-2 mt-2">
             <span className="text-sm text-gray-700 dark:text-gray-300">
-              {product.avaliation.toFixed(1)}
+              {product.avaliation}.5
             </span>
             <div className="relative  flex items-center justify-between">
               <div className="absolute z-10 flex">
