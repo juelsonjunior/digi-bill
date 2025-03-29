@@ -10,11 +10,9 @@ import Link from "next/link";
 import { useProducts } from "@/hooks/useProducts";
 
 export default function Home() {
-  const { loading, products } = useProducts({ qtdProducts: 6 });
+  const { loading, products } = useProducts({ qtdProducts: 8 });
 
-  if (loading) {
-    return <p>Carregando produtos...</p>;
-  }
+  
 
   return (
     <Main>

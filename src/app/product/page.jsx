@@ -3,11 +3,8 @@ import { Products } from "@/components/products/products";
 import { useProducts } from "@/hooks/useProducts";
 
 export default function AllProducts() {
-  const { loading, products } = useProducts({qtdProducts: 10});
+  const { loading, products } = useProducts({});
 
-  if (loading) {
-    return <p>Carregando produtos...</p>;
-  }
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-3xl font-bold text-center">Todos produtos</h1>
