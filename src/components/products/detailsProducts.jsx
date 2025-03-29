@@ -1,9 +1,17 @@
+"use client"
 import { Button } from "@/components/ui/button";
 import { IconStarFilled } from "@tabler/icons-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
 
-export function DetailsProduct() {
+export function DetailsProduct({ product }) {
+  const [baseStarAvaliation] = useState(5);
+
+  if (!product) {
+    return <p>Carregando dados do produto.</p>; // Trata o caso de product ser null
+  }
+
   return (
     <div className="flex flex-col md:flex-row gap-8">
       <div className="flex flex-col items-center md:w-1/3 gap-3">
@@ -34,33 +42,47 @@ export function DetailsProduct() {
 
       <div className="flex flex-col md:w-2/3">
         <h3 className="text-2xl font-bold text-gray-800 dark:text-white">
-          Nome do produto
+          {product.title}
         </h3>
 
         {/* Avaliação */}
-        <div className="flex items-center mt-2">
-          <IconStarFilled size={18} className="text-yellow-500" />
-          <IconStarFilled size={18} className="text-yellow-500" />
-          <IconStarFilled size={18} className="text-yellow-500" />
-          <IconStarFilled size={18} className="text-yellow-500" />
-          <IconStarFilled size={18} className="text-gray-400" />
-          <span className="ml-2 text-gray-600 dark:text-gray-300">(4.5)</span>
+        <div className="relative">
+          <div className="flex gap-2 mt-2">
+            <span className="text-sm text-gray-700 dark:text-gray-300">
+              {product.avaliation.toFixed(1)}
+            </span>
+            <div className="relative  flex items-center justify-between">
+              <div className="absolute z-10 flex">
+                {[...Array(Math.min(product.avaliation, 5))].map((_, index) => (
+                  <IconStarFilled
+                    key={index}
+                    size={15}
+                    className="text-yellow-500"
+                  />
+                ))}
+              </div>
+              <div className="absolute flex">
+                {[...Array(baseStarAvaliation)].map((_, index) => (
+                  <IconStarFilled
+                    key={index}
+                    size={15}
+                    className="text-yellow-200"
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Descrição */}
         <p className="mt-4 text-gray-600 dark:text-gray-300 text-justify">
-          Lorem ipsum dolor sit amet consectetur adipisicing elit. Sit
-          accusantium molestiae unde soluta saepe cumque natus beatae optio
-          dolores maiores dolor nihil tempore assumenda mollitia, fugit est
-          repellendus alias reiciendis. cumque natus beatae optio dolores
-          maiores dolor nihil tempore assumenda mollitia, fugit est repellendus
-          alias reiciendis.
+          {product.decription}
         </p>
 
         {/* Preços */}
         <div className="mt-4 flex items-baseline gap-4">
           <span className="text-2xl font-bold text-gray-800 dark:text-white">
-            1000kz
+            {product.price}kz
           </span>
           <span className="text-lg line-through text-gray-500">500kz</span>
         </div>
