@@ -51,3 +51,26 @@ export const getProductById = async (idProducts) => {
     return error;
   }
 };
+
+export const searchProducts = async (searcParams) => {
+  try {
+    const productCollection = collection(db, "products");
+
+    const q = query(
+      productCollection,
+      where("title", ">=", searcParams),
+      where("title", "<=", searcParams + "\uf8ff")
+    );
+
+    const querySnapshot = await getDocs(q);
+
+    const resultSearch = querySnapshot.docs.map((doc) => ({
+      id: doc.id,
+      ...doc.data(),
+    }));
+
+    return resultSearch;
+  } catch (error) {
+    return error;
+  }
+};
