@@ -8,9 +8,8 @@ export function FeaturedProduct({ img, title, description }) {
       <Image
         src={img}
         alt={title}
-        layout="fill"
-        objectFit="cover"
-        className="absolute inset-0 w-full h-full"
+        fill
+        className="absolute inset-0 w-full h-full object-cover"
       />
 
       {/* Conteúdo sobre a imagem */}
