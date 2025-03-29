@@ -63,7 +63,7 @@ export function SearchBar() {
                   onChange={(e) => setValueSearch(e.target.value)}
                 />
               </div>
-              <DialogDescription className="text-xs text-gray-300 mt-3">
+              <DialogDescription className="text-xs text-black dark:text-gray-300 mt-3">
                 Produtos
               </DialogDescription>
             </DialogTitle>
@@ -89,7 +89,7 @@ export function SearchBar() {
                 ))
               ) : (
                 <div className="flex justify-center items-center w-full">
-                  <p className="text-xs text-gray-300">
+                  <p className="text-xs text-black dark:text-gray-300">
                     Nenhum produto foi encontrado
                   </p>
                 </div>
