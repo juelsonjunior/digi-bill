@@ -1,18 +1,18 @@
 "use client";
 import { DetailsProduct } from "@/components/products/detailsProducts";
 import { Products } from "@/components/products/products";
+import { useProducById } from "@/hooks/useProductById";
 import { useProducts } from "@/hooks/useProducts";
+import { useParams } from "next/navigation";
 
 export default function DetailsProducts() {
-  const { loading, products } = useProducts();
-
-  if (loading) {
-    return <p>Carregando produtos...</p>;
-  }
+  const { loading, products } = useProducts({});
+  const params = useParams()
+  const { productData } = useProducById({ idProduct: params.id });
   
   return (
     <div className="flex flex-col gap-5">
-      <DetailsProduct />
+      <DetailsProduct product={productData} />
 
       <div className="flex flex-col gap-5">
         <h1 className="text-2xl font-bold text-center">Produtos relacionado</h1>
