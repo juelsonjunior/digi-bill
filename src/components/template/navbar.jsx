@@ -3,9 +3,9 @@ import { useState } from "react";
 import { IconUser, IconMenu2, IconX } from "@tabler/icons-react";
 import { NavLink } from "./navlink";
 import { ToggleTheme } from "../theme/toggle-theme";
-import { SearchBar } from "../search";
 import { Button } from "@/components/ui/button";
 import { AuthModal } from "../AuthModal";
+import { SearchBar } from "../search";
 
 export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -13,7 +13,7 @@ export function Navbar() {
 
   return (
     <div className="relative w-full">
-      {/* NAVBAR PRINCIPAL */}
+      {/* NAVBAR DESKTOP */}
       <div className="flex justify-between items-center py-4 max-w-[1000px] mx-auto relative z-50">
         {/* LOGO */}
         <h1 className="text-2xl font-bold text-black dark:text-white">
@@ -29,7 +29,7 @@ export function Navbar() {
         </div>
 
         {/* ÍCONES DIREITA (Desktop) */}
-        <div className="hidden md:flex justify-between items-center gap-6">
+        <div className="hidden md:flex justify-between items-center gap-3">
           <div className="flex items-center gap-2 cursor-pointer">
             <SearchBar />
           </div>
@@ -62,7 +62,7 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* MENU RESPONSIVO */}
+      {/* MENU MOBILE */}
       <div
         className={`fixed bg-black inset-0 bg-opacity-90 flex flex-col items-center justify-center gap-8 text-white text-lg transition-all duration-300 md:hidden ${
           menuOpen
