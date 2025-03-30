@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { IconUser, IconMenu2, IconX } from "@tabler/icons-react";
+import { IconMenu2, IconX } from "@tabler/icons-react";
 import { NavLink } from "./navlink";
 import { ToggleTheme } from "../theme/toggle-theme";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,6 @@ import { SearchBar } from "../search";
 
 export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [isModalOpen, setIsModalOpen] = useState(false);
 
   return (
     <div className="relative w-full">
@@ -34,13 +33,7 @@ export function Navbar() {
             <SearchBar />
           </div>
 
-          <button
-            className="flex items-center gap-2 cursor-pointer"
-            onClick={() => setIsModalOpen(true)}
-          >
-            <IconUser stroke={1} size={20} />
-            <span className="text-sm">Conta</span>
-          </button>
+          <AuthModal />
 
           <ToggleTheme />
         </div>
@@ -94,20 +87,9 @@ export function Navbar() {
         <div className="flex flex-col items-center justify-center gap-4 mt-6">
           <SearchBar />
 
-          <Button
-            variant="outline"
-            className="rounded-full text-xs sm:text-sm px-4 py-2 cursor-pointer transition duration-300 ease-in-out"
-            onClick={() => {
-              setIsModalOpen(true), setMenuOpen(!menuOpen);
-            }}
-          >
-            <IconUser stroke={1} size={24} />
-            <span>Conta</span>
-          </Button>
+          <AuthModal />
         </div>
       </div>
-
-      <AuthModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
     </div>
   );
 }
