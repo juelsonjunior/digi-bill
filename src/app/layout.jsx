@@ -1,6 +1,7 @@
 import { ThemeProvider } from "@/components/theme/theme.provider";
 import "./globals.css";
 import { Toaster } from "sonner";
+import { CartProvider } from "@/context/cart";
 
 export const metadata = {
   title: "DigiBill",
@@ -11,15 +12,17 @@ export default function RootLayout({ children }) {
   return (
     <html lang="pt-br">
       <body>
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
-          {children}
-          <Toaster position="top-center" richColors />
-        </ThemeProvider>
+        <CartProvider>
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="system"
+            enableSystem
+            disableTransitionOnChange
+          >
+            {children}
+            <Toaster position="top-center" richColors />
+          </ThemeProvider>
+        </CartProvider>
       </body>
     </html>
   );
