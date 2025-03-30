@@ -1,72 +1,116 @@
-import React, { useState } from "react";
-import { IconBrandGoogleFilled } from '@tabler/icons-react';
+"use client";
+import React, { useEffect, useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { IconUser } from "@tabler/icons-react";
+import { Button } from "./ui/button";
 
-export function AuthModal({ isOpen, onClose }) {
-  const [isSignUpMode, setIsSignUpMode] = useState(false);
+export function AuthModal() {
+  const [isSignMode, setIsSignMode] = useState(true);
   const [formData, setFormData] = useState({ email: "", password: "" });
 
-  // Atualiza os valores do formulário
-  const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
+  useEffect(() => {
+    setFormData({ email: "", password: "" });
+  }, [isSignMode]);
 
-  // Se o modal não estiver aberto, não renderiza nada
-  if (!isOpen) return null;
-
+  const handleInputChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+    console.log(formData);
+  };
   return (
-    <div className="fixed inset-0 bg-black/60 flex justify-center items-center z-50">
-      <div className="relative border bg-gray-100 dark:bg-gray-900 p-8 rounded-lg w-full max-w-sm">
-        <button onClick={onClose} className="absolute top-4 right-4">
-          X
-        </button>
-        <h2 className="text-2xl font-bold mb-5">
-          {isSignUpMode ? "Criar Conta" : "Entrar"}
-        </h2>
-
-        {!isSignUpMode && (
-          <button className="w-full p-2 mb-4 bg-gray-300/10 rounded-sm flex justify-center items-center gap-1 cursor-pointer">
-            <IconBrandGoogleFilled size={20} className="text-orange-500"/>
-            <span>Login com Google</span>
+    <div className="">
+      <Dialog>
+        <DialogTrigger asChild>
+          <button className="flex items-center gap-2 cursor-pointer">
+            <IconUser stroke={1} size={20} />
+            <span className="text-sm">Conta</span>
           </button>
-        )}
+        </DialogTrigger>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>{isSignMode ? "Login" : "Cadastro"}</DialogTitle>
+            <DialogDescription>
+              {isSignMode
+                ? "Faça login, para desfrutar de 100% das funcionalidades do sistema."
+                : "Cadstre-se para fazer parte do sistema"}
+            </DialogDescription>
+          </DialogHeader>
+          <form className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="email" className="text-right">
+                Email
+              </Label>
+              <Input
+                type="email"
+                id="email"
+                placeholder="Usuario Teste"
+                className="col-span-3 text-xs"
+                name="email"
+                value={formData.email}
+                onChange={handleInputChange}
+                style={{
+                  outline: "none",
+                  boxShadow: "none",
+                  WebkitAppearance: "none",
+                }}
+              />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="password" className="text-right">
+                Senha
+              </Label>
+              <Input
+                type="password"
+                id="password"
+                placeholder="usuario@gmail.com"
+                className="col-span-3 text-xs"
+                name="password"
+                value={formData.password}
+                onChange={handleInputChange}
+                style={{
+                  outline: "none",
+                  boxShadow: "none",
+                  WebkitAppearance: "none",
+                }}
+              />
+            </div>
+          </form>
+          <DialogFooter className="flex items-center justify-center gap-5">
+            {isSignMode ? (
+              <p>
+                Ainda não tem conta?{" "}
+                <button
+                  className="text-orange-500 cursor-pointer"
+                  onClick={() => setIsSignMode(false)}
+                >
+                  Cadastre-se
+                </button>
+              </p>
+            ) : (
+              <p>
+                Já tem uma conta?{" "}
+                <button
+                  className="text-orange-500 cursor-pointer"
+                  onClick={() => setIsSignMode(true)}
+                >
+                  Login
+                </button>
+              </p>
+            )}
 
-        <form className="flex flex-col gap-4 mt-10">
-          <input
-            type="email"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
-            placeholder="Email"
-            className="py-2 px-3 outline-none border border-black dark:border-gray-300 rounded-sm text-sm"
-            required
-          />
-          <input
-            type="password"
-            name="password"
-            value={formData.password}
-            onChange={handleChange}
-            placeholder="Senha"
-            className="py-2 px-3 outline-none border border-black dark:border-gray-300 rounded-sm text-sm"
-            required
-          />
-          <div className="flex justify-center mt-4">
-            <button
-              type="submit"
-              className="bg-black text-white dark:bg-white dark:text-black px-10 py-2 rounded cursor-pointer"
-            >
-              {isSignUpMode ? "Cadastrar" : "Entrar"}
-            </button>
-          </div>
-        </form>
-
-        <p className="mt-4 text-center">
-          {isSignUpMode ? "Já tem uma conta?" : "Não tem uma conta?"}
-          <button
-            onClick={() => setIsSignUpMode(!isSignUpMode)}
-            className="ml-2 underline"
-          >
-            {isSignUpMode ? "Entrar" : "Cadastrar-se"}
-          </button>
-        </p>
-      </div>
+            <Button type="submit">{isSignMode ? "Entrar" : "Cadastrar"}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
