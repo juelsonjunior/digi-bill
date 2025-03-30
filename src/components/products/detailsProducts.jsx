@@ -1,17 +1,30 @@
 "use client";
 import { Button } from "@/components/ui/button";
+import { CartContext } from "@/context/cart";
+import { useProducById } from "@/hooks/useProductById";
 import { formatTitleProduct } from "@/utils/formatTitleProducts";
 import { IconStarFilled } from "@tabler/icons-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useContext, useState } from "react";
 
 export function DetailsProduct({ product }) {
   const [baseStarAvaliation] = useState(5);
+  const { productData } = useProducById({ idProduct: product?.id });
+  const { addProductCart } = useContext(CartContext);
 
   if (!product) {
-    return <p>Carregando dados do produto.</p>; // Trata o caso de product ser null
+    return <p>Carregando dados do produto.</p>;
   }
+
+  const addCart = () => {
+    //console.log("dadaos do produto", productData);
+    if (productData) {
+      addProductCart(productData);
+    } else {
+      console.log("Não existe nehum produto");
+    }
+  };
 
   return (
     <div className="flex flex-col md:flex-row gap-8">
@@ -92,17 +105,18 @@ export function DetailsProduct({ product }) {
 
         {/* Botões de ação */}
         <div className="mt-6 flex gap-4 flex-col sm:flex-row md:flex-row lg:flex-row">
+          <Button
+            variant="outline"
+            className="rounded-full text-sm px-6 py-2 cursor-pointer transition duration-300 ease-in-out"
+            onClick={addCart}
+          >
+            Adicionar ao carinho
+          </Button>
           <Link href="/cart">
-            <Button
-              variant="outline"
-              className="rounded-full text-sm px-6 py-2 cursor-pointer transition duration-300 ease-in-out"
-            >
-              Adicionar ao carinho
+            <Button className="rounded-full text-sm px-6 py-2 transition duration-300 ease-in-out">
+              Comprar já
             </Button>
           </Link>
-          <Button className="rounded-full text-sm px-6 py-2 transition duration-300 ease-in-out">
-            Comprar já
-          </Button>
         </div>
       </div>
     </div>
