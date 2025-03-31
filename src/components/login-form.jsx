@@ -23,10 +23,6 @@ export function LoginForm({ className, ...props }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.email.trim() || !formData.password.trim()) {
-      toast("Preencha todos os campos antes de continuar!");
-      return;
-    }
     setLoading(true);
     if (isSignMode) {
       try {
@@ -35,7 +31,7 @@ export function LoginForm({ className, ...props }) {
         router.push("/");
         setFormData({ email: "", password: "" });
       } catch (error) {
-        toast(error.message || error.toString());
+        toast.error(error.message || error.toString());
       } finally {
         setLoading(false);
       }
@@ -50,10 +46,10 @@ export function LoginForm({ className, ...props }) {
             createdAt: new Date(),
           });
         }
-        toast("Usuário registrado com sucesso");
+        toast.success("Usuário registrado com sucesso");
         setFormData({ email: "", password: "" });
       } catch (error) {
-        toast(error.message || error.toString());
+        toast.error(error.message || error.toString());
       } finally {
         setLoading(false);
       }
