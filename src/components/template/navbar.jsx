@@ -1,14 +1,17 @@
 "use client";
 import { useState } from "react";
-import { IconMenu2, IconX } from "@tabler/icons-react";
+import { IconMenu2, IconUser, IconX } from "@tabler/icons-react";
 import { NavLink } from "./navlink";
 import { ToggleTheme } from "../theme/toggle-theme";
 import { Button } from "@/components/ui/button";
-import { AuthModal } from "../AuthModal";
 import { SearchBar } from "../search";
+import { useAuthUser } from "@/hooks/useAuthUser";
+import { DropDownUser } from "../dropDownUser";
+import Link from "next/link";
 
 export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { user } = useAuthUser();
 
   return (
     <div className="relative w-full">
@@ -33,7 +36,16 @@ export function Navbar() {
             <SearchBar />
           </div>
 
-          <AuthModal />
+          {!user ? (
+            <Link href="/login">
+              <button className="flex items-center gap-2 cursor-pointer">
+                <IconUser stroke={1} size={20} />
+                <span className="text-sm">Conta</span>
+              </button>
+            </Link>
+          ) : (
+            <DropDownUser />
+          )}
 
           <ToggleTheme />
         </div>
@@ -87,7 +99,12 @@ export function Navbar() {
         <div className="flex flex-col items-center justify-center gap-4 mt-6">
           <SearchBar />
 
-          <AuthModal />
+          <Link href="/login">
+            <button className="flex items-center gap-2 cursor-pointer">
+              <IconUser stroke={1} size={20} />
+              <span className="text-sm">Conta</span>
+            </button>
+          </Link>
         </div>
       </div>
     </div>
