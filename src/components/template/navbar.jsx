@@ -40,7 +40,7 @@ export function Navbar() {
             <Link href="/login">
               <button className="flex items-center gap-2 cursor-pointer">
                 <IconUser stroke={1} size={20} />
-                <span className="text-sm">Conta</span>
+                <span className="text-sm">Login</span>
               </button>
             </Link>
           ) : (
@@ -102,7 +102,7 @@ export function Navbar() {
           <Link href="/login">
             <button className="flex items-center gap-2 cursor-pointer">
               <IconUser stroke={1} size={20} />
-              <span className="text-sm">Conta</span>
+              <span className="text-sm">Login</span>
             </button>
           </Link>
         </div>
