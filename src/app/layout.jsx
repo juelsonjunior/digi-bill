@@ -1,14 +1,16 @@
+"use client";
 import { ThemeProvider } from "@/components/theme/theme.provider";
 import "./globals.css";
 import { Toaster } from "sonner";
 import { CartProvider } from "@/context/cart";
-
-export const metadata = {
-  title: "DigiBill",
-  description: "Ecommece de venda de produtos variados",
-};
+import { Main } from "@/components/template/main";
+import { usePathname } from "next/navigation";
+import { metadata } from "./metadata";
 
 export default function RootLayout({ children }) {
+  const routeName = usePathname();
+
+  const isLoginPage = routeName === "/login";
   return (
     <html lang="pt-br">
       <body>
@@ -19,7 +21,7 @@ export default function RootLayout({ children }) {
             enableSystem
             disableTransitionOnChange
           >
-            {children}
+            {isLoginPage ? children : <Main>{children}</Main>}
             <Toaster position="top-center" richColors />
           </ThemeProvider>
         </CartProvider>
