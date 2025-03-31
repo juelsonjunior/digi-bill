@@ -18,7 +18,6 @@ import { logout } from "@/service/auth";
 
 export function DropDownUser() {
   const { user } = useAuthUser();
-  console.log("Dads do usuario", user);
 
   return (
     <div>

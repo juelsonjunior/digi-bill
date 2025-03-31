@@ -19,13 +19,11 @@ export function useAuthUser() {
 
         if (userSnap.exists()) {
           setUser(userSnap.data());
-          console.log("Dados do usuario logado:", userSnap.data());
         } else {
-          toast("Usuario não logado");
+          toast.error("Usuario não logado");
         }
-        
       } catch (error) {
-        toast("Erro ao buscar usuário");
+        toast.error("Erro ao buscar usuário");
       }
     });
 

@@ -24,7 +24,7 @@ export const CartProvider = ({ children }) => {
     );
 
     if (!existProduct) {
-      toast("Produto adicionado ao carrinho");
+      toast.success("Produto adicionado ao carrinho");
       setProductList((prevList) => {
         const newList = [
           ...prevList,
@@ -34,7 +34,7 @@ export const CartProvider = ({ children }) => {
         return newList;
       });
     } else {
-      toast("Foi adicionado mais uma unidade ao produto");
+      toast.success("Foi adicionado mais uma unidade ao produto");
       setProductList((prevList) => {
         const newList = prevList.map((product) =>
           product.title === productData.title

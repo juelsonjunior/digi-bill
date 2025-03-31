@@ -16,7 +16,7 @@ export function useProducById({ idProduct = null }) {
         const product = await getProductById(idProduct);
         setProductData(product);
       } catch (error) {
-        toast(error.message || "Erro ao buscar produto por ID");
+        toast.error(error.message || "Erro ao buscar produto por ID");
       } finally {
         setLoading(false);
       }

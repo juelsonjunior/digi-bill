@@ -31,7 +31,7 @@ export function SearchBar() {
 
         setResultSearch(resultSearch || []);
       } catch (error) {
-        toast(error.message || "Falha ao buscar produto");
+        toast.error(error.message || "Falha ao buscar produto");
       }
     };
     fetchDataSearch();

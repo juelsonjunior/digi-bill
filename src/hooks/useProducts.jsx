@@ -12,9 +12,8 @@ export function useProducts({ qtdProducts }) {
       try {
         const productsList = await getAllProducts(qtdProducts);
         setproducts(productsList || []);
-        
       } catch (error) {
-        toast(error.message || error.toString());
+        toast.error(error.message || error.toString());
       } finally {
         setloading(false);
       }
