@@ -14,8 +14,7 @@ export default function Contact() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto px-6">
         <div className="border rounded-lg p-6 text-center shadow-sm bg-gray-100 dark:bg-gray-900">
           <IconPhoneFilled className="mx-auto text-orange-500 mb-4" size={32} />
-          <p className="font-medium">+123 456 7890</p>
-          <p className="font-medium">+123 456 7890</p>
+          <p className="font-medium">(+244) 999 999 999</p>
         </div>
 
         <div className="border rounded-lg p-6 text-center shadow-sm bg-gray-100 dark:bg-gray-900">
@@ -23,8 +22,7 @@ export default function Contact() {
             className="mx-auto text-orange-500 mb-4"
             size={32}
           />
-          <p className="font-medium">e-mail: info@example.com</p>
-          <p className="font-medium">e-mail: support@example.com</p>
+          <p className="font-medium">e-mail: empresa@gmail.com</p>
         </div>
 
         <div className="border rounded-lg p-6 text-center shadow-sm bg-gray-100 dark:bg-gray-900">
@@ -32,8 +30,7 @@ export default function Contact() {
             className="mx-auto text-orange-500 mb-4"
             size={32}
           />
-          <p className="font-medium">1569 Ave, Nova Iorque</p>
-          <p className="font-medium">NY 10028, EUA</p>
+          <p className="font-medium">Luanda, localização</p>
         </div>
       </div>
     </div>
