@@ -2,6 +2,7 @@ import { getDoc } from "firebase/firestore";
 import { auth } from "./firebase";
 import {
   createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
 } from "firebase/auth";
@@ -47,6 +48,15 @@ export const isUserAdmin = async () => {
   } catch (error) {
     console.log("Erro isUserOn", error);
     throw new Error("Erro ao verificar admin.");
+  }
+};
+
+export const resendPassword = async (email) => {
+  try {
+    await sendPasswordResetEmail(auth, email);
+  } catch (error) {
+    console.log("Erro resendPassword", error);
+    throw new Error("Erro ao redefinir a senha.");
   }
 };
 
