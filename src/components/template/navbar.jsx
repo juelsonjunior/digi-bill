@@ -18,9 +18,11 @@ export function Navbar() {
       {/* NAVBAR DESKTOP */}
       <div className="flex justify-between items-center py-4 max-w-[1000px] mx-auto relative z-50">
         {/* LOGO */}
-        <h1 className="text-2xl font-bold text-black dark:text-white">
-          <span className="text-orange-500">D</span>igiBill
-        </h1>
+        <Link href="/">
+          <h1 className="text-2xl font-bold cursor-pointer">
+            <span className="text-orange-500">D</span>igiBill
+          </h1>
+        </Link>
 
         {/* MENU DESKTOP */}
         <div className="hidden md:flex justify-between gap-10">
@@ -77,9 +79,11 @@ export function Navbar() {
       >
         {/* Logo e Botão de Fechar */}
         <div className="absolute top-4 left-4 flex items-center gap-2">
-          <h1 className="text-2xl font-bold">
-            <span className="text-orange-500">D</span>igiBill
-          </h1>
+          <Link href="/">
+            <h1 className="text-2xl font-bold cursor-pointer">
+              <span className="text-orange-500">D</span>igiBill
+            </h1>
+          </Link>
         </div>
 
         <button
