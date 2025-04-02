@@ -14,7 +14,7 @@ export function Navbar() {
   const { user } = useAuthUser();
 
   return (
-    <div className="relative w-full">
+    <div className="fixed top-0 left-0 z-50 bg-white dark:bg-black h-16 w-full">
       {/* NAVBAR DESKTOP */}
       <div className="flex justify-between items-center py-4 max-w-[1000px] mx-auto relative z-50">
         {/* LOGO */}
