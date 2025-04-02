@@ -3,7 +3,7 @@ import { Navbar } from "./navbar";
 
 export function Main(props) {
   return (
-    <div className="max-w-[1000px] mx-auto h-screen flex flex-col px-4">
+    <div className="max-w-[1000px] mx-auto h-screen flex flex-col px-4 pt-16">
       <div className="border-b">
         <Navbar />
       </div>
