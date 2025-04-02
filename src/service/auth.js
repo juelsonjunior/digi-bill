@@ -1,9 +1,11 @@
-import { getDoc } from "firebase/firestore";
-import { auth } from "./firebase";
+import { doc, getDoc, setDoc } from "firebase/firestore";
+import { auth, db } from "./firebase";
 import {
   createUserWithEmailAndPassword,
+  GoogleAuthProvider,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
+  signInWithPopup,
   signOut,
 } from "firebase/auth";
 
@@ -18,6 +20,32 @@ export const login = async (email, passowrd) => {
   } catch (error) {
     console.log("Erro login", error);
     throw new Error("Erro ao logar usuário.");
+  }
+};
+
+export const loginWithGoogle = async () => {
+  try {
+    const provider = new GoogleAuthProvider();
+    const result = await signInWithPopup(auth, provider);
+    const user = result.user;
+
+    const userRef = doc(db, "users", user.uid);
+    const userSnap = await getDoc(userRef);
+
+    if (!userSnap.exists()) {
+      await setDoc(userRef, {
+        email: user.email,
+        name: user.displayName,
+        photoURL: user.photoURL,
+        isAdmin: false,
+        createdAt: new Date(),
+      });
+    }
+
+    return user;
+  } catch (error) {
+    console.log("Erro loginWithGoogle", error);
+    throw new Error("Erro ao logar usuário com google.");
   }
 };
 
