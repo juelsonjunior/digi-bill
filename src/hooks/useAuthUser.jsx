@@ -1,29 +1,21 @@
 "use client";
-import { auth, db } from "@/service/firebase";
-import { doc, getDoc } from "firebase/firestore";
+import { auth } from "@/service/firebase";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 
 export function useAuthUser() {
   const [user, setUser] = useState(null);
 
   useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged(async (user) => {
-      if (!user) {
+    const unsubscribe = auth.onAuthStateChanged((user) => {
+      if (user) {
+        setUser({
+          uid: user.uid,
+          email: user.email,
+          name: user.displayName,
+          photoURL: user.photoURL,
+        });
+      } else {
         setUser(null);
-        return;
-      }
-      try {
-        const userRef = doc(db, "users", user.uid);
-        const userSnap = await getDoc(userRef);
-
-        if (userSnap.exists()) {
-          setUser(userSnap.data());
-        } else {
-          toast.error("Usuario não logado");
-        }
-      } catch (error) {
-        toast.error("Erro ao buscar usuário");
       }
     });
 
