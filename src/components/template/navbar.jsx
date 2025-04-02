@@ -14,103 +14,62 @@ export function Navbar() {
   const { user } = useAuthUser();
 
   return (
-    <div className="fixed top-0 left-0 z-50 bg-white dark:bg-black h-16 w-full">
-      {/* NAVBAR DESKTOP */}
-      <div className="flex justify-between items-center py-4 max-w-[1000px] mx-auto relative z-50">
+    <nav className="fixed top-0 left-0 w-full bg-white dark:bg-black shadow-md z-50">
+      <div className="flex items-center justify-between max-w-6xl mx-auto py-4 px-6">
         {/* LOGO */}
-        <Link href="/">
-          <h1 className="text-2xl font-bold cursor-pointer">
-            <span className="text-orange-500">D</span>igiBill
-          </h1>
+        <Link href="/" className="text-2xl font-bold">
+          <span className="text-orange-500">D</span>igiBill
         </Link>
 
         {/* MENU DESKTOP */}
-        <div className="hidden md:flex justify-between gap-10">
-          <NavLink href="/" text="Inicio" />
+        <div className="hidden md:flex gap-6">
+          <NavLink href="/" text="Início" />
           <NavLink href="/product" text="Loja" />
           <NavLink href="/about" text="Sobre Nós" />
-          <NavLink href="/contact" text="Contactos" />
+          <NavLink href="/contact" text="Contatos" />
         </div>
 
-        {/* ÍCONES DIREITA (Desktop) */}
-        <div className="hidden md:flex justify-between items-center gap-3">
-          <div className="flex items-center gap-2 cursor-pointer">
-            <SearchBar />
-          </div>
-
-          {!user ? (
-            <Link href="/login">
-              <button className="flex items-center gap-2 cursor-pointer">
-                <IconUser stroke={1} size={20} />
-                <span className="text-sm">Login</span>
-              </button>
+        {/* AÇÕES (Desktop) */}
+        <div className="hidden md:flex items-center gap-4">
+          <SearchBar />
+          {user ? <DropDownUser /> : (
+            <Link href="/login" className="flex items-center gap-2">
+              <IconUser size={20} />
+              <span className="text-sm">Login</span>
             </Link>
-          ) : (
-            <DropDownUser />
           )}
-
           <ToggleTheme />
         </div>
 
-        {/* BOTÃO MENU HAMBÚRGUER */}
-        <div
-          className="md:hidden absolute top-5 right-6 z-[110] cursor-pointer"
-          onClick={() => setMenuOpen(!menuOpen)}
-        >
-          {menuOpen ? (
-            <Button variant="outline" className="cursor-pointer">
-              <IconX size={30} />
-            </Button>
-          ) : (
-            <Button variant="outline" className="cursor-pointer">
-              <IconMenu2 size={30} />
-            </Button>
+        {/* BOTÃO MENU HAMBÚRGUER (Mobile) */}
+        <div className="md:hidden flex items-center gap-3">
+          {user ? <DropDownUser /> : (
+            <Link href="/login" className="flex items-center gap-2">
+              <IconUser size={20} />
+              <span className="text-sm">Login</span>
+            </Link>
           )}
+          <Button variant="outline" onClick={() => setMenuOpen(!menuOpen)}>
+            {menuOpen ? <IconX size={30} /> : <IconMenu2 size={30} />}
+          </Button>
         </div>
       </div>
 
       {/* MENU MOBILE */}
       <div
-        className={`fixed bg-black inset-0 bg-opacity-90 flex flex-col items-center justify-center gap-8 text-white text-lg transition-all duration-300 md:hidden ${
-          menuOpen
-            ? "opacity-100 visible z-[100]"
-            : "opacity-0 invisible z-[-1]"
-        }`}
+        className={`fixed inset-0 bg-black bg-opacity-90 flex flex-col items-center justify-center gap-8 text-white text-lg transition-transform transform md:hidden ${menuOpen ? "translate-y-0" : "-translate-y-full"}`}
       >
-        {/* Logo e Botão de Fechar */}
-        <div className="absolute top-4 left-4 flex items-center gap-2">
-          <Link href="/">
-            <h1 className="text-2xl font-bold cursor-pointer">
-              <span className="text-orange-500">D</span>igiBill
-            </h1>
-          </Link>
-        </div>
-
-        <button
-          className="absolute top-4 right-4 text-white cursor-pointer"
-          onClick={() => setMenuOpen(false)}
-        >
+        {/* Botão Fechar */}
+        <button className="absolute top-4 right-4" onClick={() => setMenuOpen(false)}>
           <IconX size={30} />
         </button>
 
-        {/* Opções do Menu */}
-        <NavLink href="/" text="Inicio" />
-        <NavLink href="/all-products" text="Loja" />
+        {/* Links */}
+        <NavLink href="/" text="Início" />
+        <NavLink href="/product" text="Loja" />
         <NavLink href="/about" text="Sobre Nós" />
-        <NavLink href="/contact" text="Contactos" />
-
-        {/* ÍCONES NO MENU MOBILE */}
-        <div className="flex flex-col items-center justify-center gap-4 mt-6">
-          <SearchBar />
-
-          <Link href="/login">
-            <button className="flex items-center gap-2 cursor-pointer">
-              <IconUser stroke={1} size={20} />
-              <span className="text-sm">Login</span>
-            </button>
-          </Link>
-        </div>
+        <NavLink href="/contact" text="Contatos" />
       </div>
-    </div>
+    </nav>
   );
 }
