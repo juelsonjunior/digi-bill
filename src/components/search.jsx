@@ -1,103 +1,103 @@
-"üse client";
-import { Input } from "./ui/input";
+"use client";
+
+import * as React from "react";
+import { useRouter, usePathname } from "next/navigation";
+import { Check, ChevronsUpDown } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "./ui/dialog";
-import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
-import { IconSearch } from "@tabler/icons-react";
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { searchProducts } from "@/service/db";
+import { toast } from "sonner";
+import { IconSearch } from "@tabler/icons-react";
 import Link from "next/link";
-import { formatTitleProduct } from "@/utils/formatTitleProducts";
-import { DialogDescription } from "@radix-ui/react-dialog";
 
 export function SearchBar() {
-  const [resultSearch, setResultSearch] = useState([]);
-  const [valueSearch, setValueSearch] = useState("");
-  useEffect(() => {
-    if (!valueSearch.trim()) {
-      setResultSearch([]);
+  const [open, setOpen] = React.useState(false);
+  const [value, setValue] = React.useState("");
+  const [searchResults, setSearchResults] = React.useState([]);
+  const [searchQuery, setSearchQuery] = React.useState("");
+
+  const router = useRouter();
+  const currentPath = usePathname(); // Obtém a rota atual
+
+  React.useEffect(() => {
+    if (!searchQuery.trim()) {
+      setSearchResults([]);
       return;
     }
+
     const fetchDataSearch = async () => {
       try {
-        const resultSearch = await searchProducts(valueSearch);
-
-        setResultSearch(resultSearch || []);
+        const results = await searchProducts(searchQuery);
+        setSearchResults(results || []);
       } catch (error) {
         toast.error(error.message || "Falha ao buscar produto");
       }
     };
-    fetchDataSearch();
-  }, [valueSearch]);
-  return (
-    <div className="flex items-center gap-1 w-full">
-      <Dialog>
-        <DialogTrigger asChild>
-          <IconSearch stroke={1} size={20} className="cursor-pointer" />
-        </DialogTrigger>
 
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
-              <div className="flex justify-between items-center">
-                <IconSearch stroke={1} size={20} className="cursor-pointer" />
-                <Input
-                  type="text"
-                  placeholder="Pesquisar produtos"
-                  className="focus:ring-0"
-                  style={{
-                    background: "transparent",
-                    border: "none",
-                    outline: "none",
-                    boxShadow: "none",
-                    WebkitAppearance: "none",
-                  }}
-                  value={valueSearch}
-                  onChange={(e) => setValueSearch(e.target.value)}
-                />
-              </div>
-              <DialogDescription className="text-xs text-black dark:text-gray-300 mt-3">
-                Produtos
-              </DialogDescription>
-            </DialogTitle>
-          </DialogHeader>
-          <DialogFooter className="sm:justify-start">
-            <div className="flex flex-col gap-3">
-              {resultSearch.length > 0 ? (
-                resultSearch.map((product) => (
-                  <Link href={`/product/${product.id}`}>
-                    <div className="flex">
-                      <div
-                        className="flex justify-center gap-2 items-center"
-                        key={product.id}
-                      >
-                        <Avatar>
-                          <AvatarImage src="https://github.com/shadcn.png" />
-                          <AvatarFallback>{product.title}</AvatarFallback>
-                        </Avatar>
-                        <span>{formatTitleProduct(product.title)}</span>
-                      </div>
-                    </div>
-                  </Link>
-                ))
-              ) : (
-                <div className="flex justify-center items-center w-full">
-                  <p className="text-xs text-black dark:text-gray-300">
-                    Nenhum produto foi encontrado
-                  </p>
-                </div>
-              )}
-            </div>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </div>
+    fetchDataSearch();
+  }, [searchQuery]);
+
+  function handleSelectProduct(productId) {
+    const productUrl = `/product/${productId}`;
+
+    if (currentPath === productUrl) {
+      window.scrollTo({ top: 0, behavior: "smooth" }); // Se já estiver na rota, rola para o topo
+    } else {
+      router.push(productUrl); // Redireciona para a página do produto
+    }
+
+    setValue(productId);
+    setOpen(false);
+  }
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <IconSearch stroke={1} size={20} className="cursor-pointer" />
+      </PopoverTrigger>
+      <PopoverContent className="w-[250px] p-0">
+        <Command>
+          <CommandInput
+            placeholder="Digite o nome do produto..."
+            value={searchQuery}
+            onValueChange={setSearchQuery}
+          />
+          <CommandList>
+            <CommandEmpty>Nenhum produto encontrado.</CommandEmpty>
+            <CommandGroup>
+              {searchResults.map((product) => (
+                <CommandItem
+                  key={product.id}
+                  value={product.id}
+                  onSelect={() => handleSelectProduct(product.id)}
+                  className="cursor-pointer"
+                >
+                  {product.title}
+                  <Check
+                    className={cn(
+                      "ml-auto",
+                      value === product.id ? "opacity-100" : "opacity-0"
+                    )}
+                  />
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
   );
 }
