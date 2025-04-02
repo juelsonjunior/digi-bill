@@ -16,14 +16,14 @@ export default function Cart() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    setLoading(true);
     setTimeout(() => {
       setLoading(false);
     }, 500);
   }, []);
 
   useEffect(() => {
-    const resultSum = calcProductCart();
-    setTotalPrice(resultSum);
+    setTotalPrice(calcProductCart());
   }, [productList]);
   return (
     <div className="">
@@ -140,7 +140,7 @@ export default function Cart() {
               <div className="border-t pt-4">
                 <div className="flex justify-between">
                   <p>Preço</p>
-                  <p>5399.98Kz</p>
+                  <p>{totalPrice}Kz</p>
                 </div>
                 <div className="flex justify-between">
                   <p>Shipping Fee</p>
