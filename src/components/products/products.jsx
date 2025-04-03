@@ -39,7 +39,7 @@ export function Products({ product }) {
                     size={15}
                     className="text-yellow-500"
                   />
-                ))}
+                ))} 
               </div>
               <div className="absolute flex">
                 {[...Array(baseStarAvaliation)].map((_, index) => (
