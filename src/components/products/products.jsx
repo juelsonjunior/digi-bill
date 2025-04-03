@@ -4,9 +4,11 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useState } from "react";
 import { formatTitleProduct } from "@/utils/formatTitleProducts";
+import { shortDescription } from "@/utils/shortDescription";
 
 export function Products({ product }) {
   const [baseStarAvaliation] = useState(5);
+
   return (
     <div className="w-full max-w-[300px] rounded-lg flex flex-col">
       {/* Imagem */}
@@ -14,11 +16,11 @@ export function Products({ product }) {
 
       {/* Informações do Produto */}
       <div className="mt-3 flex-1">
-        <h4 className="font-bold text-lg sm:text-xl text-gray-900 dark:text-white">
+        <h4 className="font-bold text-md text-gray-900 dark:text-white">
           {formatTitleProduct(product.title)}
         </h4>
-        <p className="text-sm text-gray-600 dark:text-gray-300">
-          {product.description}
+        <p className="text-xs text-gray-600 dark:text-gray-300">
+          {shortDescription(product.description)}
         </p>
 
         {/* Avaliação */}
