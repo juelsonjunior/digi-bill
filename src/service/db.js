@@ -9,20 +9,25 @@ import {
   doc,
   getDoc,
   setDoc,
+  startAfter,
 } from "firebase/firestore";
 
-export const getAllProducts = async (qtdProducts) => {
+export const getAllProducts = async (qtdProducts = 5, lastDoc = null) => {
   try {
-    let q;
     const productCollection = collection(db, "products");
-    if (qtdProducts) {
+    let q = query(
+      productCollection,
+      orderBy("title", "desc"),
+      limit(qtdProducts)
+    );
+
+    if (lastDoc) {
       q = query(
         productCollection,
         orderBy("title", "desc"),
+        startAfter(lastDoc),
         limit(qtdProducts)
       );
-    } else {
-      q = query(productCollection, orderBy("title", "desc"));
     }
 
     const querySnapshot = await getDocs(q);
@@ -32,9 +37,13 @@ export const getAllProducts = async (qtdProducts) => {
       ...doc.data(),
     }));
 
-    return productsList;
+    const lastVisible = querySnapshot.docs[querySnapshot.docs.length - 1];
+    return {
+      products: productsList,
+      lastDoc: lastVisible,
+    };
   } catch (error) {
-    console.log("Error getAllProducts: ",error);
+    console.log("Error getAllProducts: ", error);
     throw new Error("Erro ao listar todos produtos");
   }
 };
@@ -50,7 +59,7 @@ export const getProductById = async (idProducts) => {
 
     return { id: querySnapshot.id, ...querySnapshot.data() };
   } catch (error) {
-    console.log("Error getProductById: ",error);
+    console.log("Error getProductById: ", error);
     throw new Error("Erro ao listar produto por id");
   }
 };
@@ -74,7 +83,7 @@ export const searchProducts = async (searcParams) => {
 
     return resultSearch;
   } catch (error) {
-    console.log("Error searchProduct:",error);
+    console.log("Error searchProduct:", error);
     throw new Error("Erro ao pesquisar produto");
   }
 };
@@ -94,7 +103,7 @@ export const registerUser = async (idUser, userData) => {
     });
     return userRegisted;
   } catch (error) {
-    console.log("Error registerUser: ",error);
+    console.log("Error registerUser: ", error);
     throw new Error("Erro ao registrar usuário");
   }
 };
