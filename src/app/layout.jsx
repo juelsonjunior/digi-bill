@@ -1,29 +1,19 @@
-"use client";
-import { ThemeProvider } from "@/components/theme/theme.provider";
 import "./globals.css";
-import { Toaster } from "sonner";
-import { CartProvider } from "@/context/cart";
-import { Main } from "@/components/template/main";
-import { usePathname } from "next/navigation";
+import ClientLayout from "@/components/clientLayout";
+
+export const metadata = {
+  title: "DigiBill",
+  description: "Ecommece de venda de produtos variados",
+  icons: {
+    icon: "/favicon.ico",
+  },
+};
 
 export default function RootLayout({ children }) {
-  const routeName = usePathname();
-
-  const isLoginPage = routeName === "/login";
   return (
     <html lang="pt-br">
       <body>
-        <CartProvider>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="system"
-            enableSystem
-            disableTransitionOnChange
-          >
-            {isLoginPage ? children : <Main>{children}</Main>}
-            <Toaster position="top-center" richColors />
-          </ThemeProvider>
-        </CartProvider>
+        <ClientLayout>{children}</ClientLayout>
       </body>
     </html>
   );
