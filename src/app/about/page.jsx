@@ -56,9 +56,7 @@ export default function About() {
 
   return (
     <div className="flex flex-col gap-8">
-      {/* Seção Superior */}
       <div className="flex flex-col md:flex-row justify-between items-center gap-6">
-        {/* Texto Principal */}
         <div className="flex-1">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">
             Sobre Nós
