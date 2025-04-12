@@ -5,7 +5,6 @@ import { Toaster } from "sonner";
 import { CartProvider } from "@/context/cart";
 import { Main } from "@/components/template/main";
 import { usePathname } from "next/navigation";
-import { metadata } from "./metadata";
 
 export default function RootLayout({ children }) {
   const routeName = usePathname();
