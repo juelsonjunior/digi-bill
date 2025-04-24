@@ -1,3 +1,4 @@
+import Fuse from "fuse.js";
 import { db } from "./firebase";
 import {
   collection,
@@ -5,7 +6,6 @@ import {
   query,
   orderBy,
   limit,
-  where,
   doc,
   getDoc,
   setDoc,
@@ -64,24 +64,30 @@ export const getProductById = async (idProducts) => {
   }
 };
 
-export const searchProducts = async (searcParams) => {
+export const searchProducts = async (searchParams) => {
   try {
     const productCollection = collection(db, "products");
 
-    const q = query(
-      productCollection,
-      where("title", ">=", searcParams),
-      where("title", "<=", searcParams + "\uf8ff")
-    );
+    const q = query(productCollection);
 
     const querySnapshot = await getDocs(q);
 
-    const resultSearch = querySnapshot.docs.map((doc) => ({
+    const products = querySnapshot.docs.map((doc) => ({
       id: doc.id,
       ...doc.data(),
     }));
 
-    return resultSearch;
+    // Configuração do Fuse.js
+    const fuse = new Fuse(products, {
+      keys: ["title"], // Campos a serem pesquisados
+      threshold: 0.3,
+    });
+
+    // Realiza a busca
+    const results = fuse.search(searchParams);
+
+
+    return results.map((result) => result.item);
   } catch (error) {
     console.log("Error searchProduct:", error);
     throw new Error("Erro ao pesquisar produto");
