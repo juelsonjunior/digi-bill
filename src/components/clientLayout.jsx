@@ -4,16 +4,25 @@ import { Toaster } from "sonner";
 import { CartProvider } from "@/context/cart";
 import { Main } from "@/components/template/main";
 import { usePathname } from "next/navigation";
+import LoadingLogin from "@/components/loadingLogin";
+import { useAuthUser } from "@/hooks/useAuthUser";
 
 export default function ClientLayout({ children }) {
   const routeName = usePathname();
+  const { loading: userLoading } = useAuthUser(); // Verifica o estado de carregamento do usuário
 
   const isLoginPage = routeName === "/login";
   const isDashBoardPage = routeName === "/dashboard";
 
+  // Exibe apenas o componente de loading enquanto o estado do usuário está carregando
+  if (userLoading) {
+    return <LoadingLogin />;
+  }
+
   if (isDashBoardPage) {
     return children;
   }
+
   return (
     <CartProvider>
       <ThemeProvider
