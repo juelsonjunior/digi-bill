@@ -31,7 +31,6 @@ export function SearchBar() {
 
   const router = useRouter();
   const currentPath = usePathname(); // Obtém a rota atual
-
   React.useEffect(() => {
     if (!searchQuery.trim()) {
       setSearchResults([]);
@@ -76,25 +75,28 @@ export function SearchBar() {
             onValueChange={setSearchQuery}
           />
           <CommandList>
-            <CommandEmpty>Nenhum produto encontrado.</CommandEmpty>
-            <CommandGroup>
-              {searchResults.map((product) => (
-                <CommandItem
-                  key={product.id}
-                  value={product.id}
-                  onSelect={() => handleSelectProduct(product.id)}
-                  className="cursor-pointer"
-                >
-                  {product.title}
-                  <Check
-                    className={cn(
-                      "ml-auto",
-                      value === product.id ? "opacity-100" : "opacity-0"
-                    )}
-                  />
-                </CommandItem>
-              ))}
-            </CommandGroup>
+            {searchResults.length === 0 ? (
+              <CommandEmpty>Nenhum produto encontrado.</CommandEmpty>
+            ) : (
+              <CommandGroup>
+                {searchResults.map((product) => (
+                  <CommandItem
+                    key={product.id}
+                    value={product.id}
+                    onSelect={() => handleSelectProduct(product.id)}
+                    className="cursor-pointer"
+                  >
+                    {product.title}
+                    <Check
+                      className={cn(
+                        "ml-auto",
+                        value === product.id ? "opacity-100" : "opacity-0"
+                      )}
+                    />
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            )}
           </CommandList>
         </Command>
       </PopoverContent>
