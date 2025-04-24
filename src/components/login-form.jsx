@@ -175,7 +175,7 @@ export function LoginForm({ className, ...props }) {
           <span className="text-sm text-gray-500">Ou</span>
           <Button
             variant="outline"
-            className="w-full"
+            className="w-full cursor-pointer"
             onClick={handleLoginWithGoogle}
           >
             Continuar com Google
