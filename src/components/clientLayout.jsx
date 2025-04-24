@@ -9,6 +9,11 @@ export default function ClientLayout({ children }) {
   const routeName = usePathname();
 
   const isLoginPage = routeName === "/login";
+  const isDashBoardPage = routeName === "/dashboard";
+
+  if (isDashBoardPage) {
+    return children;
+  }
   return (
     <CartProvider>
       <ThemeProvider
