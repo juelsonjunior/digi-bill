@@ -16,14 +16,68 @@ export default function Cart() {
   const [totalPrice, setTotalPrice] = useState(0);
   const [loading, setLoading] = useState(true);
 
+  // Simula carregamento inicial
   useEffect(() => {
     setLoading(true);
-    setTimeout(() => setLoading(false), 500);
+    const timer = setTimeout(() => setLoading(false), 500);
+    return () => clearTimeout(timer); // Limpa o timer para evitar erros
   }, []);
 
+  // Atualiza o preço total sempre que o carrinho muda
   useEffect(() => {
     setTotalPrice(calcProductCart());
-  }, [productList]);
+  }, [productList, calcProductCart]);
+
+  // Renderiza o conteúdo do carrinho
+  const renderCartItems = () => {
+    return productList.map((product) => {
+      if (!product?.title) return null; // Ignora produtos inválidos
+
+      return (
+        <div
+          className="grid grid-cols-5 items-center py-4 border-b"
+          key={product.id || product.title}
+        >
+          {/* Detalhes do produto */}
+          <div className="col-span-2 flex items-center">
+            <div className="ml-4">
+              <p className="font-medium">{product.title}</p>
+              <button
+                className="text-orange-500 text-sm cursor-pointer"
+                onClick={() => delProductCart(product.id)}
+              >
+                Remover
+              </button>
+            </div>
+          </div>
+
+          {/* Preço */}
+          <p className="text-center">{product.price || 0}Kz</p>
+
+          {/* Quantidade */}
+          <div className="flex justify-center items-center">
+            <button
+              onClick={() => upQuantityProduct(product.title, "decrement")}
+              disabled={product.quantity <= 1} // Previne quantidade menor que 1
+              className="cursor-pointer disabled:opacity-50"
+            >
+              <IconArrowNarrowLeft stroke={1} />
+            </button>
+            <p className="px-4">{product.quantity || 1}</p>
+            <button
+              onClick={() => upQuantityProduct(product.title, "increment")}
+              className="cursor-pointer"
+            >
+              <IconArrowNarrowRight stroke={1} />
+            </button>
+          </div>
+
+          {/* Subtotal */}
+          <p className="text-center">{product.subtotal || 0}Kz</p>
+        </div>
+      );
+    });
+  };
 
   return (
     <div>
@@ -44,54 +98,7 @@ export default function Cart() {
                 <h4 className="font-semibold text-center">Quantidade</h4>
                 <h4 className="font-semibold text-center">Subtotal</h4>
               </div>
-
-              {productList.map(
-                (product) =>
-                  product?.title && (
-                    <div
-                      className="grid grid-cols-5 items-center py-4 border-b"
-                      key={product.id || product.title}
-                    >
-                      <div className="col-span-2 flex items-center">
-                        <div className="ml-4">
-                          <p className="font-medium">{product.title}</p>
-                          <button
-                            className="text-orange-500 text-sm cursor-pointer"
-                            onClick={() => delProductCart(product.id)}
-                          >
-                            Remover
-                          </button>
-                        </div>
-                      </div>
-                      <p className="text-center">{product.price || 0}Kz</p>
-                      <div className="flex justify-center items-center">
-                        <button
-                          onClick={() =>
-                            upQuantityProduct(product.title, "decrement")
-                          }
-                        >
-                          <IconArrowNarrowLeft
-                            stroke={1}
-                            className="cursor-pointer"
-                          />
-                        </button>
-                        <p className="px-4">{product.quantity || 1}</p>
-                        <button
-                          onClick={() =>
-                            upQuantityProduct(product.title, "increment")
-                          }
-                        >
-                          <IconArrowNarrowRight
-                            stroke={1}
-                            className="cursor-pointer"
-                          />
-                        </button>
-                      </div>
-                      <p className="text-center">{product.subtotal || 0}Kz</p>
-                    </div>
-                  )
-              )}
-
+              {renderCartItems()}
               <div className="mt-4">
                 <Link href="/product">
                   <button className="text-orange-500 text-sm flex items-center cursor-pointer">
@@ -110,8 +117,8 @@ export default function Cart() {
                   <p>{totalPrice}Kz</p>
                 </div>
                 <div className="flex justify-between">
-                  <p>Shipping Fee</p>
-                  <p className="text-green-500">Free</p>
+                  <p>Taxa de envio</p>
+                  <p className="text-green-500">Grátis</p>
                 </div>
               </div>
               <div className="flex justify-between font-bold text-lg mt-4">
