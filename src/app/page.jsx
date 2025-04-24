@@ -8,9 +8,18 @@ import Link from "next/link";
 
 import { useProducts } from "@/hooks/useProducts";
 import { SkeletonProducts } from "@/components/products/skeletonProduct";
+import { useAuthUser } from "@/hooks/useAuthUser";
+import LoadingLogin from "@/components/loadingLogin";
 
 export default function Home() {
-  const { loading, products } = useProducts({ qtdProducts: 8 });
+  const { loading: userLoading } = useAuthUser(); // Verifica o estado de carregamento do usuário
+  const { loading: productsLoading, products } = useProducts({
+    qtdProducts: 8,
+  });
+
+  if (userLoading) {
+    return <LoadingLogin />;
+  }
 
   return (
     <div className="flex flex-col gap-10">
@@ -19,7 +28,7 @@ export default function Home() {
         <h1 className="text-lg font-bold text-center sm:text-left">
           Produtos populares
         </h1>
-        {loading ? (
+        {productsLoading ? (
           <SkeletonProducts />
         ) : (
           <div className="grid grid-cols-1 place-items-center md:place-items-start sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
