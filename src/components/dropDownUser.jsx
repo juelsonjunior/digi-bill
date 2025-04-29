@@ -51,6 +51,19 @@ export function DropDownUser() {
     fetchUserData(); // Revalida os dados ao fechar o modal
   };
 
+  const handleLogout = async () => {
+    setLoading(true);
+    try {
+      await logout(); // Chama a função de logout importada
+      toast.success("Você saiu com sucesso!");
+    } catch (error) {
+      console.error("Erro ao sair:", error);
+      toast.error("Erro ao sair. Tente novamente.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <>
       <div>
@@ -99,7 +112,10 @@ export function DropDownUser() {
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="cursor-pointer" onClick={() => handleLogout()}>
+            <DropdownMenuItem
+              className="cursor-pointer"
+              onClick={() => handleLogout()}
+            >
               <IconLogout stroke={1} />
               <span disabled={loading} className="flex">
                 {loading ? (
