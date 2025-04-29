@@ -22,21 +22,33 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { ProfileUser } from "./profile";
+import { doc, getDoc } from "firebase/firestore";
+import { db } from "@/service/firebase";
 
 export function DropDownUser() {
-  const { user } = useAuthUser();
+  const { user, updateUser } = useAuthUser();
   const [loading, setLoading] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
 
-  const handleLogout = async () => {
-    setLoading(true);
-    try {
-      await logout();
-    } catch (error) {
-      toast.error(error.message || error.toString());
-    } finally {
-      setLoading(false);
+  const fetchUserData = async () => {
+    if (user?.uid) {
+      try {
+        const userRef = doc(db, "users", user.uid);
+        const userSnap = await getDoc(userRef);
+
+        if (userSnap.exists()) {
+          const userData = userSnap.data();
+          updateUser({ ...user, ...userData }); // Atualiza o estado global
+        }
+      } catch (error) {
+        console.error("Erro ao buscar dados do usuário:", error);
+      }
     }
+  };
+
+  const handleCloseProfile = () => {
+    setShowProfile(false);
+    fetchUserData(); // Revalida os dados ao fechar o modal
   };
 
   return (
@@ -87,7 +99,7 @@ export function DropDownUser() {
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="cursor-pointer" onClick={handleLogout}>
+            <DropdownMenuItem className="cursor-pointer" onClick={() => handleLogout()}>
               <IconLogout stroke={1} />
               <span disabled={loading} className="flex">
                 {loading ? (
@@ -103,7 +115,7 @@ export function DropDownUser() {
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      {showProfile && <ProfileUser onClose={() => setShowProfile(false)} />}
+      {showProfile && <ProfileUser onClose={handleCloseProfile} />}
     </>
   );
 }

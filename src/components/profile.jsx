@@ -13,13 +13,62 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AvatarUpload } from "./avatarUpload";
 import { IconSquareRoundedXFilled } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
+import { auth, db } from "@/service/firebase";
+import { doc, getDoc, updateDoc } from "firebase/firestore";
 
-export function ProfileUser({ state, onClose }) {
+export function ProfileUser({ onClose }) {
   const [profileEffetc, setProfileEffetc] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     setTimeout(() => setProfileEffetc(true), 10);
+
+    // Busca os dados do usuário no Firestore
+    const fetchUserData = async () => {
+      const user = auth.currentUser;
+      if (user) {
+        try {
+          const userRef = doc(db, "users", user.uid);
+          const userSnap = await getDoc(userRef);
+
+          if (userSnap.exists()) {
+            const userData = userSnap.data();
+            setName(userData.name || "");
+            setEmail(userData.email || "");
+          } else {
+            console.error("Usuário não encontrado no Firestore.");
+          }
+        } catch (error) {
+          console.error("Erro ao buscar dados do usuário:", error);
+        }
+      }
+    };
+
+    fetchUserData();
   }, []);
+
+  const handleSaveChanges = async () => {
+    setLoading(true);
+    try {
+      const user = auth.currentUser;
+
+      if (user) {
+        // Atualizar os dados no Firestore
+        const userRef = doc(db, "users", user.uid);
+        await updateDoc(userRef, { name, email });
+
+        alert("Dados atualizados com sucesso!");
+      }
+    } catch (error) {
+      console.error("Erro ao atualizar os dados:", error);
+      alert("Erro ao atualizar os dados. Tente novamente.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <>
       <span>Perfil</span>
@@ -41,8 +90,12 @@ export function ProfileUser({ state, onClose }) {
 
           <Tabs defaultValue="account" className="w-[400px]">
             <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="account" className="cursor-pointer">Perfil</TabsTrigger>
-              <TabsTrigger value="password" className="cursor-pointer">Senha</TabsTrigger>
+              <TabsTrigger value="account" className="cursor-pointer">
+                Perfil
+              </TabsTrigger>
+              <TabsTrigger value="password" className="cursor-pointer">
+                Senha
+              </TabsTrigger>
             </TabsList>
             <TabsContent value="account">
               <Card>
@@ -61,6 +114,8 @@ export function ProfileUser({ state, onClose }) {
                         <Label htmlFor="name">Nome</Label>
                         <Input
                           id="name"
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
                           placeholder="usuario teste"
                           style={{
                             outline: "none",
@@ -73,6 +128,8 @@ export function ProfileUser({ state, onClose }) {
                         <Label htmlFor="email">Email</Label>
                         <Input
                           id="email"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
                           placeholder="@usuario@gmail.com"
                           style={{
                             outline: "none",
@@ -85,7 +142,13 @@ export function ProfileUser({ state, onClose }) {
                   </div>
                 </CardContent>
                 <CardFooter className="flex justify-center">
-                  <Button className="cursor-pointer">Salvar mudanças</Button>
+                  <Button
+                    className="cursor-pointer"
+                    onClick={handleSaveChanges}
+                    disabled={loading}
+                  >
+                    {loading ? "Salvando..." : "Salvar mudanças"}
+                  </Button>
                 </CardFooter>
               </Card>
             </TabsContent>
