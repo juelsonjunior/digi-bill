@@ -15,11 +15,18 @@ import { IconSquareRoundedXFilled } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 import { auth, db } from "@/service/firebase";
 import { doc, getDoc, updateDoc } from "firebase/firestore";
+import {
+  reauthenticateWithCredential,
+  EmailAuthProvider,
+  updatePassword,
+} from "firebase/auth";
 
 export function ProfileUser({ onClose }) {
   const [profileEffetc, setProfileEffetc] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -64,6 +71,36 @@ export function ProfileUser({ onClose }) {
     } catch (error) {
       console.error("Erro ao atualizar os dados:", error);
       alert("Erro ao atualizar os dados. Tente novamente.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleChangePassword = async () => {
+    setLoading(true);
+    try {
+      const user = auth.currentUser;
+
+      if (user) {
+        // Reautenticar o usuário
+        const credential = EmailAuthProvider.credential(
+          user.email,
+          currentPassword
+        );
+        await reauthenticateWithCredential(user, credential);
+
+        // Atualizar a senha
+        await updatePassword(user, newPassword);
+
+        alert("Senha atualizada com sucesso!");
+        setCurrentPassword("");
+        setNewPassword("");
+      }
+    } catch (error) {
+      console.error("Erro ao atualizar a senha:", error);
+      alert(
+        "Erro ao atualizar a senha. Verifique sua senha atual e tente novamente."
+      );
     } finally {
       setLoading(false);
     }
@@ -167,6 +204,8 @@ export function ProfileUser({ onClose }) {
                       <Input
                         id="current"
                         type="password"
+                        value={currentPassword}
+                        onChange={(e) => setCurrentPassword(e.target.value)}
                         placeholder="******"
                         style={{
                           outline: "none",
@@ -180,6 +219,8 @@ export function ProfileUser({ onClose }) {
                       <Input
                         id="new"
                         type="password"
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
                         placeholder="******"
                         style={{
                           outline: "none",
@@ -191,7 +232,13 @@ export function ProfileUser({ onClose }) {
                   </div>
                 </CardContent>
                 <CardFooter className="flex justify-center">
-                  <Button className="cursor-pointer">Salvar senha</Button>
+                  <Button
+                    className="cursor-pointer"
+                    onClick={handleChangePassword}
+                    disabled={loading}
+                  >
+                    {loading ? "Salvando..." : "Salvar senha"}
+                  </Button>
                 </CardFooter>
               </Card>
             </TabsContent>
