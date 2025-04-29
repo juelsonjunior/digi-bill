@@ -5,21 +5,13 @@ import { FeaturedProduct } from "@/components/featuredProduct";
 import { Products } from "@/components/products/products";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-
 import { useProducts } from "@/hooks/useProducts";
 import { SkeletonProducts } from "@/components/products/skeletonProduct";
-import { useAuthUser } from "@/hooks/useAuthUser";
-import LoadingLogin from "@/components/loadingLogin";
 
 export default function Home() {
-  const { loading: userLoading } = useAuthUser(); // Verifica o estado de carregamento do usuário
   const { loading: productsLoading, products } = useProducts({
     qtdProducts: 8,
   });
-
-  if (userLoading) {
-    return <LoadingLogin />;
-  }
 
   return (
     <div className="flex flex-col gap-10">
