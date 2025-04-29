@@ -20,51 +20,33 @@ import {
   EmailAuthProvider,
   updatePassword,
 } from "firebase/auth";
+import { useAuthUser } from "@/hooks/useAuthUser";
 
 export function ProfileUser({ onClose }) {
+  const { user, updateUser } = useAuthUser();
   const [profileEffetc, setProfileEffetc] = useState(false);
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const [name, setName] = useState(user?.name || "");
+  const [email, setEmail] = useState(user?.email || "");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     setTimeout(() => setProfileEffetc(true), 10);
-
-    // Busca os dados do usuário no Firestore
-    const fetchUserData = async () => {
-      const user = auth.currentUser;
-      if (user) {
-        try {
-          const userRef = doc(db, "users", user.uid);
-          const userSnap = await getDoc(userRef);
-
-          if (userSnap.exists()) {
-            const userData = userSnap.data();
-            setName(userData.name || "");
-            setEmail(userData.email || "");
-          } else {
-            console.error("Usuário não encontrado no Firestore.");
-          }
-        } catch (error) {
-          console.error("Erro ao buscar dados do usuário:", error);
-        }
-      }
-    };
-
-    fetchUserData();
   }, []);
 
   const handleSaveChanges = async () => {
     setLoading(true);
     try {
-      const user = auth.currentUser;
+      const currentUser = auth.currentUser;
 
-      if (user) {
+      if (currentUser) {
         // Atualizar os dados no Firestore
-        const userRef = doc(db, "users", user.uid);
+        const userRef = doc(db, "users", currentUser.uid);
         await updateDoc(userRef, { name, email });
+
+        // Atualizar o estado global do usuário
+        updateUser({ ...user, name, email });
 
         alert("Dados atualizados com sucesso!");
       }
