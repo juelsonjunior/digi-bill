@@ -1,3 +1,4 @@
+"use client";
 import {
   Calendar,
   Home,
@@ -23,6 +24,9 @@ import {
 } from "@/components/ui/sidebar";
 import Link from "next/link";
 
+import { useAuthUser } from "@/hooks/useAuthUser";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 const items = [
   {
     title: "Usuários",
@@ -32,12 +36,12 @@ const items = [
   {
     title: "Produtos",
     url: "#",
-    icon: Tag, 
+    icon: Tag,
   },
   {
     title: "Categorias",
     url: "#",
-    icon: Calendar, 
+    icon: Calendar,
   },
   {
     title: "Pedidos",
@@ -47,7 +51,7 @@ const items = [
   {
     title: "Relatório de venda",
     url: "#",
-    icon: BarChart, 
+    icon: BarChart,
   },
   {
     title: "Definições",
@@ -57,6 +61,22 @@ const items = [
 ];
 
 export default function Layout({ children }) {
+  const { user, loading } = useAuthUser();
+  const router = useRouter();
+
+  console.log("Estado do usuário:", user);
+  console.log("Estado de carregamento:", loading);
+  if (loading) {
+    return <p>Carregando...</p>; // Exibe um estado de carregamento enquanto valida o usuário
+  }
+
+  if (!user.isAdmin || !user) {
+    console.log(
+      "Acesso negado. Você não tem permissão para acessar esta página."
+    );
+    router.push("/"); // Redireciona para a página inicial se o usuário não for admin
+    return null; // Retorna null para evitar renderização adicional
+  }
   return (
     <SidebarProvider>
       <Sidebar>
@@ -107,8 +127,10 @@ export default function Layout({ children }) {
               className="w-10 h-10 rounded-full"
             />
             <div>
-              <p className="text-sm font-medium text-white">shadcn</p>
-              <p className="text-xs text-gray-400">m@example.com</p>
+              <p className="text-sm font-medium text-white">
+                {user.name || "Admin"}
+              </p>
+              <p className="text-xs text-gray-400">{user.email || "Admin"}</p>
             </div>
           </div>
         </SidebarFooter>
