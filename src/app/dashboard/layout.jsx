@@ -1,14 +1,4 @@
 "use client";
-import {
-  Calendar,
-  Home,
-  Inbox,
-  Settings,
-  Users,
-  ShoppingCart,
-  BarChart,
-  Tag,
-} from "lucide-react";
 
 import {
   Sidebar,
@@ -23,75 +13,58 @@ import {
   SidebarFooter,
 } from "@/components/ui/sidebar";
 import Link from "next/link";
-
 import { useAuthUser } from "@/hooks/useAuthUser";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import {
+  BarChart,
+  Calendar,
+  Home,
+  Settings,
+  ShoppingCart,
+  Tag,
+  Users,
+} from "lucide-react";
+
 const items = [
-  {
-    title: "Usuários",
-    url: "#",
-    icon: Users,
-  },
-  {
-    title: "Produtos",
-    url: "#",
-    icon: Tag,
-  },
-  {
-    title: "Categorias",
-    url: "#",
-    icon: Calendar,
-  },
-  {
-    title: "Pedidos",
-    url: "#",
-    icon: ShoppingCart,
-  },
+  { title: "Usuários", url: "/dashboard/users", icon: Users },
+  { title: "Produtos", url: "/dashboard/products", icon: Tag },
+  { title: "Categorias", url: "/dashboard/category", icon: Calendar },
+  { title: "Pedidos", url: "/dashboard/order", icon: ShoppingCart },
   {
     title: "Relatório de venda",
-    url: "#",
+    url: "/dashboard/sales-report",
     icon: BarChart,
   },
-  {
-    title: "Definições",
-    url: "#",
-    icon: Settings,
-  },
+  { title: "Definições", url: "/dashboard/config", icon: Settings },
 ];
 
 export default function Layout({ children }) {
   const { user, loading } = useAuthUser();
   const router = useRouter();
 
-  console.log("Estado do usuário:", user);
-  console.log("Estado de carregamento:", loading);
   if (loading) {
-    return <p>Carregando...</p>; // Exibe um estado de carregamento enquanto valida o usuário
+    return <p>Carregando...</p>;
   }
 
-  if (!user.isAdmin || !user) {
-    console.log(
-      "Acesso negado. Você não tem permissão para acessar esta página."
-    );
-    router.push("/"); // Redireciona para a página inicial se o usuário não for admin
-    return null; // Retorna null para evitar renderização adicional
+  if (!user?.isAdmin) {
+    router.push("/");
+    return null;
   }
+
   return (
     <SidebarProvider>
       <Sidebar>
         <SidebarContent>
-          {/* Empresa */}
           <SidebarGroup>
             <SidebarGroupLabel>Painel administrativo</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton asChild>
-                    <a href="#">
+                    <Link href="/dashboard">
                       <Home />
                       <span>Home</span>
-                    </a>
+                    </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               </SidebarMenu>
@@ -117,8 +90,6 @@ export default function Layout({ children }) {
             </SidebarGroupContent>
           </SidebarGroup>
         </SidebarContent>
-
-        {/* Footer com Avatar */}
         <SidebarFooter>
           <div className="flex items-center gap-2 p-2">
             <img
@@ -128,9 +99,11 @@ export default function Layout({ children }) {
             />
             <div>
               <p className="text-sm font-medium text-white">
-                {user.name || "Admin"}
+                {user?.name || "Admin"}
               </p>
-              <p className="text-xs text-gray-400">{user.email || "Admin"}</p>
+              <p className="text-xs text-gray-400">
+                {user?.email || "admin@example.com"}
+              </p>
             </div>
           </div>
         </SidebarFooter>
