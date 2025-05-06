@@ -2,9 +2,6 @@
 
 import React, { useEffect, useState } from "react"
 import {
-  ColumnFiltersState,
-  SortingState,
-  VisibilityState,
   flexRender,
   getCoreRowModel,
   getFilteredRowModel,
@@ -12,9 +9,12 @@ import {
   getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table"
-import { ArrowUpDown, ChevronDown, MoreHorizontal } from "lucide-react"
+import { ArrowUpDown, ChevronDown, MoreHorizontal, Plus, Shield } from "lucide-react"
 import { collection, getDocs, updateDoc, doc } from "firebase/firestore"
 import { db } from "@/service/firebase"
+import { register } from "@/service/auth"
+import { toast } from "sonner"
+import { useAuthUser } from "@/hooks/useAuthUser"
 
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -40,12 +40,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ui/tabs"
-import {
   Card,
   CardContent,
   CardDescription,
@@ -54,14 +48,19 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
+import { cn } from "@/lib/utils"
 
 export default function UserPage() {
+  const { user } = useAuthUser()
   const [data, setData] = useState([])
   const [editingItem, setEditingItem] = useState(null)
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [isAdmin, setIsAdmin] = useState(false)
   const [openDialog, setOpenDialog] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [isNewUser, setIsNewUser] = useState(false)
 
   useEffect(() => {
     const fetchData = async () => {
@@ -78,18 +77,91 @@ export default function UserPage() {
   const handleSave = async (item) => {
     setLoading(true)
     try {
-      const ref = doc(db, "users", item.id)
-      await updateDoc(ref, { name, email })
-      const newData = data.map((d) =>
-        d.id === item.id ? { ...d, name, email } : d
-      )
-      setData(newData)
-      setOpenDialog(false)
+      if (isNewUser) {
+        // Validações antes de cadastrar
+        if (!email) {
+          toast.error("O email é obrigatório")
+          return
+        }
+        if (!password) {
+          toast.error("A senha é obrigatória")
+          return
+        }
+        if (!name) {
+          toast.error("O nome é obrigatório")
+          return
+        }
+        if (password.length < 6) {
+          toast.error("A senha deve ter pelo menos 6 caracteres")
+          return
+        }
+
+        // Cadastrar novo usuário
+        const newUser = await register(email, password, name, isAdmin)
+        if (newUser) {
+          toast.success("Usuário cadastrado com sucesso!")
+          setIsNewUser(false)
+          setOpenDialog(false)
+          // Recarregar lista de usuários
+          const querySnapshot = await getDocs(collection(db, "users"))
+          const fetchedData = querySnapshot.docs.map((doc) => ({
+            id: doc.id,
+            ...doc.data(),
+          }))
+          setData(fetchedData)
+        }
+      } else {
+        // Validações antes de atualizar
+        if (!email) {
+          toast.error("O email é obrigatório")
+          return
+        }
+        if (!name) {
+          toast.error("O nome é obrigatório")
+          return
+        }
+
+        // Atualizar usuário existente
+        const ref = doc(db, "users", item.id)
+        const updateData = { name, email, isAdmin }
+
+        // Se houver uma nova senha, atualize-a
+        if (password) {
+          if (password.length < 6) {
+            toast.error("A senha deve ter pelo menos 6 caracteres")
+            return
+          }
+          try {
+            await updatePassword(auth.currentUser, password)
+            toast.success("Senha atualizada com sucesso!")
+          } catch (error) {
+            toast.error("Erro ao atualizar senha: " + error.message)
+            return
+          }
+        }
+
+        await updateDoc(ref, updateData)
+        const newData = data.map((d) =>
+          d.id === item.id ? { ...d, ...updateData } : d
+        )
+        setData(newData)
+        setOpenDialog(false)
+        setPassword("") // Limpa o campo de senha após salvar
+      }
     } catch (error) {
-      console.error("Erro ao atualizar:", error)
+      toast.error(error.message)
     } finally {
       setLoading(false)
     }
+  }
+
+  const handleNewUser = () => {
+    setIsNewUser(true)
+    setName("")
+    setEmail("")
+    setPassword("")
+    setIsAdmin(false)
+    setOpenDialog(true)
   }
 
   const columns = [
@@ -133,8 +205,75 @@ export default function UserPage() {
     },
     {
       accessorKey: "name",
-      header: "Name",
+      header: "Nome",
       cell: ({ row }) => <div>{row.getValue("name")}</div>,
+    },
+    {
+      accessorKey: "isAdmin",
+      header: "Tipo",
+      cell: ({ row }) => {
+        const isAdmin = row.getValue("isAdmin");
+        const isCurrentUser = row.original.id === user?.id;
+        const isCurrentUserAdmin = user?.isAdmin;
+
+        const handleTypeChange = async () => {
+          if (isCurrentUser && isCurrentUserAdmin) {
+            toast.error("Você não pode alterar seu próprio tipo de usuário");
+            return;
+          }
+
+          try {
+            const newData = data.map((item) =>
+              item.id === row.original.id
+                ? { ...item, isAdmin: !isAdmin }
+                : item
+            );
+            setData(newData);
+
+            // Atualizar no banco de dados
+            const userRef = doc(db, "users", row.original.id);
+            await updateDoc(userRef, {
+              isAdmin: !isAdmin,
+              updatedAt: new Date()
+            });
+
+            toast.success("Tipo de usuário atualizado com sucesso!");
+          } catch (error) {
+            console.error("Erro ao atualizar tipo:", error);
+            toast.error("Erro ao atualizar tipo de usuário");
+
+            // Reverter a mudança visual em caso de erro
+            const originalData = data.map((item) =>
+              item.id === row.original.id
+                ? { ...item, isAdmin: isAdmin }
+                : item
+            );
+            setData(originalData);
+          }
+        };
+
+        return (
+          <Button
+            variant={isAdmin ? "default" : "outline"}
+            size="sm"
+            className={cn(
+              "flex items-center gap-2",
+              isAdmin ? "bg-primary" : "bg-transparent",
+              isCurrentUser && isCurrentUserAdmin && "bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            )}
+            onClick={handleTypeChange}
+            disabled={isCurrentUser && isCurrentUserAdmin}
+            title={isCurrentUser && isCurrentUserAdmin ? "Você não pode alterar seu próprio tipo de usuário" : ""}
+          >
+            <Shield className="h-4 w-4" />
+            Admin
+          </Button>
+        )
+      },
+      enableHiding: true,
+      meta: {
+        hideForAdmin: true
+      }
     },
     {
       id: "actions",
@@ -147,6 +286,9 @@ export default function UserPage() {
             setEditingItem(user)
             setName(user.name)
             setEmail(user.email)
+            setPassword("")
+            setIsAdmin(user.isAdmin)
+            setIsNewUser(false)
             setOpenDialog(true)
           }}
         >
@@ -160,6 +302,15 @@ export default function UserPage() {
   const [columnFilters, setColumnFilters] = useState([])
   const [columnVisibility, setColumnVisibility] = useState({})
   const [rowSelection, setRowSelection] = useState({})
+
+  useEffect(() => {
+    if (user?.id) {
+      setColumnVisibility(prev => ({
+        ...prev,
+        isAdmin: false
+      }));
+    }
+  }, [user]);
 
   const table = useReactTable({
     data,
@@ -177,7 +328,7 @@ export default function UserPage() {
 
   return (
     <div className="w-full">
-      <div className="flex items-center py-4">
+      <div className="flex items-center justify-between py-4">
         <Input
           placeholder="Filtrar por email..."
           value={table.getColumn("email")?.getFilterValue() ?? ""}
@@ -186,30 +337,36 @@ export default function UserPage() {
           }
           className="max-w-sm"
         />
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline" className="ml-auto">
-              Colunas <ChevronDown />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {table
-              .getAllColumns()
-              .filter((column) => column.getCanHide())
-              .map((column) => (
-                <DropdownMenuCheckboxItem
-                  key={column.id}
-                  className="capitalize"
-                  checked={column.getIsVisible()}
-                  onCheckedChange={(value) =>
-                    column.toggleVisibility(!!value)
-                  }
-                >
-                  {column.id}
-                </DropdownMenuCheckboxItem>
-              ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <div className="flex items-center gap-2">
+          <Button onClick={handleNewUser}>
+            <Plus className="mr-2 h-4 w-4" />
+            Novo Usuário
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline">
+                Colunas <ChevronDown className="ml-2 h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {table
+                .getAllColumns()
+                .filter((column) => column.getCanHide())
+                .map((column) => (
+                  <DropdownMenuCheckboxItem
+                    key={column.id}
+                    className="capitalize"
+                    checked={column.getIsVisible()}
+                    onCheckedChange={(value) =>
+                      column.toggleVisibility(!!value)
+                    }
+                  >
+                    {column.id}
+                  </DropdownMenuCheckboxItem>
+                ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
       <div className="rounded-md border">
         <Table>
@@ -221,9 +378,9 @@ export default function UserPage() {
                     {header.isPlaceholder
                       ? null
                       : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext()
-                        )}
+                        header.column.columnDef.header,
+                        header.getContext()
+                      )}
                   </TableHead>
                 ))}
               </TableRow>
@@ -286,59 +443,55 @@ export default function UserPage() {
 
       {/* DIALOG DE EDIÇÃO */}
       <Dialog open={openDialog} onOpenChange={setOpenDialog}>
-        <DialogContent>
+        <DialogContent className="sm:max-w-[425px]" onOpenAutoFocus={(e) => e.preventDefault()}>
           <DialogHeader>
-            <DialogTitle>Editar Usuário</DialogTitle>
+            <DialogTitle>{isNewUser ? "Novo Usuário" : "Editar Usuário"}</DialogTitle>
           </DialogHeader>
-          <Tabs defaultValue="account" className="w-full">
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="account">Perfil</TabsTrigger>
-              <TabsTrigger value="password">Senha</TabsTrigger>
-            </TabsList>
-            <TabsContent value="account">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Perfil</CardTitle>
-                  <CardDescription>
-                    Edite os dados do usuário.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-2">
-                  <div className="space-y-1">
-                    <Label htmlFor="name">Nome</Label>
-                    <Input
-                      id="name"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <Label htmlFor="email">Email</Label>
-                    <Input
-                      id="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                    />
-                  </div>
-                </CardContent>
-                <CardFooter className="justify-center">
-                  <Button onClick={() => handleSave(editingItem)} disabled={loading}>
-                    {loading ? "Salvando..." : "Salvar"}
-                  </Button>
-                </CardFooter>
-              </Card>
-            </TabsContent>
-            <TabsContent value="password">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Senha</CardTitle>
-                  <CardDescription>
-                    Função de alteração de senha não implementada.
-                  </CardDescription>
-                </CardHeader>
-              </Card>
-            </TabsContent>
-          </Tabs>
+          <Card>
+            <CardHeader>
+              <CardTitle>Perfil</CardTitle>
+              <CardDescription>
+                {isNewUser ? "Cadastre um novo usuário." : "Edite os dados do usuário."}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              <div className="space-y-1">
+                <Label htmlFor="name">Nome</Label>
+                <Input
+                  id="name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  autoFocus
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="password">
+                  {isNewUser ? "Senha" : "Nova Senha (opcional)"}
+                </Label>
+                <Input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={isNewUser ? "Digite a senha" : "Deixe em branco para manter a senha atual"}
+                />
+              </div>
+            </CardContent>
+            <CardFooter className="justify-center">
+              <Button onClick={() => handleSave(editingItem)} disabled={loading}>
+                {loading ? "Salvando..." : isNewUser ? "Cadastrar" : "Salvar"}
+              </Button>
+            </CardFooter>
+          </Card>
         </DialogContent>
       </Dialog>
     </div>
