@@ -12,9 +12,13 @@ import {
     getSortedRowModel,
     useReactTable,
 } from "@tanstack/react-table"
-import { ArrowUpDown, ChevronDown, MoreHorizontal } from "lucide-react"
-import { collection, getDocs, updateDoc, doc } from "firebase/firestore"
-import { db } from "@/service/firebase"
+import { ArrowUpDown, ChevronDown, MoreHorizontal, Plus, Image as ImageIcon, Trash2 } from "lucide-react"
+import { collection, getDocs, updateDoc, doc, deleteDoc, setDoc } from "firebase/firestore"
+import { db, storage } from "@/service/firebase"
+import { ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage"
+import { toast } from "sonner"
+import { useAuthUser } from "@/hooks/useAuthUser"
+import axios from 'axios'
 
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -38,7 +42,6 @@ import {
     DialogContent,
     DialogHeader,
     DialogTitle,
-    DialogFooter, // Importe DialogFooter se ainda não estiver
 } from "@/components/ui/dialog"
 import {
     Tabs,
@@ -50,56 +53,251 @@ import {
     Card,
     CardContent,
     CardDescription,
+    CardFooter,
     CardHeader,
     CardTitle,
 } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import Image from "next/image"
 
 export default function ProductsPage() {
+    const { user } = useAuthUser()
     const [data, setData] = useState([])
     const [editingItem, setEditingItem] = useState(null)
+    const [name, setName] = useState("")
+    const [description, setDescription] = useState("")
+    const [price, setPrice] = useState("")
+    const [image, setImage] = useState(null)
+    const [imagePreview, setImagePreview] = useState("")
     const [openDialog, setOpenDialog] = useState(false)
     const [loading, setLoading] = useState(false)
-
-    // Estados para os campos do produto COM VALORES INICIAIS
-    const [title, setTitle] = useState("")
-    const [description, setDescription] = useState("")
-    const [avaliation, setAvaliation] = useState("") // Ou "0" se for um valor numérico padrão
-    const [price, setPrice] = useState("")       // Ou "0"
-    const [imgUrl, setImgUrl] = useState("")
+    const [isNewProduct, setIsNewProduct] = useState(false)
+    const [category, setCategory] = useState("")
+    const [categories, setCategories] = useState([])
+    let imageName = ""
 
     useEffect(() => {
-        const fetchProducts = async () => {
-            const querySnapshot = await getDocs(collection(db, "products"))
-            const fetchedData = querySnapshot.docs.map((doc) => ({
-                id: doc.id,
-                ...doc.data(),
-            }))
-            setData(fetchedData)
+        const fetchData = async () => {
+            try {
+                const querySnapshot = await getDocs(collection(db, "products"))
+                const fetchedData = querySnapshot.docs.map((doc) => ({
+                    id: doc.id,
+                    ...doc.data(),
+                }))
+                setData(fetchedData)
+            } catch (error) {
+                console.error("Erro ao buscar produtos:", error);
+                toast.error("Erro ao buscar produtos");
+            }
         }
-        fetchProducts()
+        fetchData()
     }, [])
 
-    const handleSave = async (item) => {
-        setLoading(true)
-        try {
-            const ref = doc(db, "products", item.id)
-            await updateDoc(ref, { title, description, avaliation, price, imgUrl })
-            const newData = data.map((d) =>
-                d.id === item.id ? { ...d, title, description, avaliation, price, imgUrl } : d
-            )
-            setData(newData)
-            setOpenDialog(false)
-        } catch (error) {
-            console.error("Erro ao atualizar o produto:", error)
-        } finally {
-            setLoading(false)
+    useEffect(() => {
+        const fetchCategories = async () => {
+            try {
+                const response = await axios.get('/api/categories');
+                setCategories(response.data);
+            } catch (error) {
+                console.error("Erro ao buscar categorias:", error);
+                toast.error('Erro ao buscar categorias');
+            }
+        };
+        fetchCategories();
+    }, []);
+
+    const handleImageChange = (e) => {
+        const file = e.target.files[0]
+        if (file) {
+            setImage(file)
+            const reader = new FileReader()
+            reader.onloadend = () => {
+                setImagePreview(reader.result)
+            }
+            reader.readAsDataURL(file)
         }
     }
 
+    const handleImageUpload = async (file) => {
+        if (!file) return;
+
+        try {
+            const formData = new FormData();
+            formData.append('file', file);
+
+            const response = await axios.post('/api/upload', formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                },
+            });
+
+            if (response.data.fileName) {
+                return response.data.fileName;
+            }
+            throw new Error('Nome do arquivo não recebido');
+        } catch (error) {
+            console.error('Erro no upload:', error);
+            throw new Error('Erro ao fazer upload da imagem');
+        }
+    };
+
+    const handleSave = async (item) => {
+        setLoading(true);
+        try {
+            if (isNewProduct) {
+                // Validações antes de cadastrar
+                if (!name) {
+                    toast.error("O nome é obrigatório");
+                    setLoading(false);
+                    return;
+                }
+                if (!price) {
+                    toast.error("O preço é obrigatório");
+                    setLoading(false);
+                    return;
+                }
+                if (!image) {
+                    toast.error("A imagem é obrigatória");
+                    setLoading(false);
+                    return;
+                }
+
+                let imageName = "";
+                try {
+                    imageName = await handleImageUpload(image);
+                } catch (uploadError) {
+                    console.error("Erro ao enviar a imagem:", uploadError);
+                    toast.error("Erro ao enviar a imagem. Tente novamente.");
+                    setLoading(false);
+                    return;
+                }
+
+                try {
+                    const productRef = doc(collection(db, "products"));
+                    const productData = {
+                        name,
+                        description,
+                        price: parseFloat(price),
+                        imageName,
+                        createdAt: new Date(),
+                        updatedAt: new Date(),
+                        category: category,
+                    };
+
+                    await setDoc(productRef, productData);
+                    const querySnapshot = await getDocs(collection(db, "products"));
+                    const fetchedData = querySnapshot.docs.map((doc) => ({
+                        id: doc.id,
+                        ...doc.data(),
+                    }));
+                    setData(fetchedData);
+                    toast.success("Produto cadastrado com sucesso!");
+                    setOpenDialog(false);
+                    resetForm();
+                } catch (dbError) {
+                    console.error("Erro ao salvar produto:", dbError);
+                    toast.error("Erro ao salvar produto. Tente novamente.");
+                }
+            } else {
+                // Validações antes de atualizar
+                if (!name) {
+                    toast.error("O nome é obrigatório");
+                    setLoading(false);
+                    return;
+                }
+                if (!price) {
+                    toast.error("O preço é obrigatório");
+                    setLoading(false);
+                    return;
+                }
+
+                const productRef = doc(db, "products", item.id);
+                const updateData = {
+                    name,
+                    description,
+                    price: parseFloat(price),
+                    updatedAt: new Date(),
+                    category: category,
+                };
+
+                if (image) {
+                    try {
+                        const imageName = await handleImageUpload(image);
+                        updateData.imageName = imageName;
+                    } catch (uploadError) {
+                        console.error("Erro ao enviar a nova imagem:", uploadError);
+                        toast.error("Erro ao enviar a nova imagem. Tente novamente.");
+                        setLoading(false);
+                        return;
+                    }
+                }
+
+                try {
+                    await updateDoc(productRef, updateData);
+                    const newData = data.map((d) =>
+                        d.id === item.id ? { ...d, ...updateData } : d
+                    );
+                    setData(newData);
+                    toast.success("Produto atualizado com sucesso!");
+                    setOpenDialog(false);
+                    resetForm();
+                } catch (dbError) {
+                    console.error("Erro ao atualizar produto:", dbError);
+                    toast.error("Erro ao atualizar produto. Tente novamente.");
+                }
+            }
+        } catch (error) {
+            console.error("Erro ao salvar produto:", error);
+            toast.error(`Erro ao salvar produto: ${error.message}`);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleDelete = async (item) => {
+        if (window.confirm("Tem certeza que deseja excluir este produto?")) {
+            try {
+                await deleteDoc(doc(db, "products", item.id));
+                const newData = data.filter((d) => d.id !== item.id);
+                setData(newData);
+                toast.success("Produto excluído com sucesso!");
+            } catch (error) {
+                console.error("Erro ao excluir produto:", error);
+                toast.error(error.message);
+            }
+        }
+    };
+
+    const resetForm = () => {
+        setName("")
+        setDescription("")
+        setPrice("")
+        setImage(null)
+        setImagePreview("")
+        setCategory("")
+        setEditingItem(null)
+    }
+
+    const handleNewProduct = () => {
+        setIsNewProduct(true)
+        resetForm()
+        setOpenDialog(true)
+    }
+
+    const handleEdit = (product) => {
+        console.log("Editando produto:", product)
+        setEditingItem(product)
+        setName(product.name || "")
+        setDescription(product.description || "")
+        setPrice(product.price ? product.price.toString() : "")
+        setImagePreview(product.imageUrl || "")
+        setIsNewProduct(false)
+        setOpenDialog(true)
+        setCategory(product.category || "")
+    }
+
     const columns = [
-        // ... (suas definições de coluna permanecem as mesmas)
         {
             id: "select",
             header: ({ table }) => (
@@ -123,7 +321,29 @@ export default function ProductsPage() {
             ),
         },
         {
-            accessorKey: "title",
+            accessorKey: "imageName",
+            header: "Imagem",
+            cell: ({ row }) => {
+                const imageName = row.getValue("imageName")
+                return (
+                    <div className="flex items-center justify-center">
+                        {imageName ? (
+                            <Image
+                                src={`/products/${imageName}`}
+                                alt="Produto"
+                                width={40}
+                                height={40}
+                                className="h-10 w-10 rounded-full object-cover"
+                            />
+                        ) : (
+                            <ImageIcon className="h-10 w-10 text-muted-foreground" />
+                        )}
+                    </div>
+                )
+            },
+        },
+        {
+            accessorKey: "name",
             header: ({ column }) => (
                 <Button
                     variant="ghost"
@@ -131,49 +351,54 @@ export default function ProductsPage() {
                         column.toggleSorting(column.getIsSorted() === "asc")
                     }
                 >
-                    Título <ArrowUpDown className="ml-2 h-4 w-4" />
+                    Nome <ArrowUpDown className="ml-2 h-4 w-4" />
                 </Button>
             ),
-            cell: ({ row }) => <div>{row.getValue("title")}</div>,
+            cell: ({ row }) => <div>{row.getValue("name")}</div>,
         },
         {
-            accessorKey: "avaliation",
-            header: "Avaliação",
-            cell: ({ row }) => <div>{row.getValue("avaliation")}</div>,
+            accessorKey: "description",
+            header: "Descrição",
+            cell: ({ row }) => <div>{row.getValue("description")}</div>,
         },
         {
             accessorKey: "price",
-            header: "Preço",
-            cell: ({ row }) => <div>{row.getValue("price")}</div>,
-        },
-        {
-            accessorKey: "imgUrl",
-            header: "URL da Imagem",
-            cell: ({ row }) => (
-                <a href={row.getValue("imgUrl")} target="_blank" rel="noopener noreferrer">
-                    {row.getValue("imgUrl")?.substring(0, 30)}...
-                </a>
+            header: ({ column }) => (
+                <Button
+                    variant="ghost"
+                    onClick={() =>
+                        column.toggleSorting(column.getIsSorted() === "asc")
+                    }
+                >
+                    Preço <ArrowUpDown className="ml-2 h-4 w-4" />
+                </Button>
             ),
+            cell: ({ row }) => {
+                const price = row.getValue("price")
+                // Garantir que o preço seja um número
+                const priceNumber = typeof price === 'string' ? parseFloat(price) : price
+                return <div>R$ {priceNumber?.toFixed(2) || '0.00'}</div>
+            },
         },
         {
             id: "actions",
             cell: ({ row }) => (
-                <Button
-                    variant="ghost"
-                    className="h-8 w-8 p-0"
-                    onClick={() => {
-                        const product = row.original
-                        setEditingItem(product)
-                        setTitle(product.title || "") // Garante que não seja undefined
-                        setDescription(product.description || "")
-                        setAvaliation(product.avaliation !== undefined ? product.avaliation.toString() : "") // Converte para string
-                        setPrice(product.price !== undefined ? product.price.toString() : "")         // Converte para string
-                        setImgUrl(product.imgUrl || "")
-                        setOpenDialog(true)
-                    }}
-                >
-                    <MoreHorizontal />
-                </Button>
+                <div className="flex gap-2">
+                    <Button
+                        variant="ghost"
+                        className="h-8 w-8 p-0"
+                        onClick={() => handleEdit(row.original)}
+                    >
+                        <MoreHorizontal />
+                    </Button>
+                    <Button
+                        variant="ghost"
+                        className="h-8 w-8 p-0 text-destructive"
+                        onClick={() => handleDelete(row.original)}
+                    >
+                        <Trash2 className="h-4 w-4" />
+                    </Button>
+                </div>
             ),
         },
     ]
@@ -199,40 +424,45 @@ export default function ProductsPage() {
 
     return (
         <div className="w-full">
-            {/* ... (seu cabeçalho e tabela permanecem os mesmos) */}
-            <div className="flex items-center py-4">
+            <div className="flex items-center justify-between py-4">
                 <Input
-                    placeholder="Filtrar por título..."
-                    value={table.getColumn("title")?.getFilterValue() ?? ""}
+                    placeholder="Filtrar por nome..."
+                    value={table.getColumn("name")?.getFilterValue() ?? ""}
                     onChange={(event) =>
-                        table.getColumn("title")?.setFilterValue(event.target.value)
+                        table.getColumn("name")?.setFilterValue(event.target.value)
                     }
                     className="max-w-sm"
                 />
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button variant="outline" className="ml-auto">
-                            Colunas <ChevronDown />
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                        {table
-                            .getAllColumns()
-                            .filter((column) => column.getCanHide())
-                            .map((column) => (
-                                <DropdownMenuCheckboxItem
-                                    key={column.id}
-                                    className="capitalize"
-                                    checked={column.getIsVisible()}
-                                    onCheckedChange={(value) =>
-                                        column.toggleVisibility(!!value)
-                                    }
-                                >
-                                    {column.id}
-                                </DropdownMenuCheckboxItem>
-                            ))}
-                    </DropdownMenuContent>
-                </DropdownMenu>
+                <div className="flex items-center gap-2">
+                    <Button onClick={handleNewProduct}>
+                        <Plus className="mr-2 h-4 w-4" />
+                        Novo Produto
+                    </Button>
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="outline">
+                                Colunas <ChevronDown className="ml-2 h-4 w-4" />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                            {table
+                                .getAllColumns()
+                                .filter((column) => column.getCanHide())
+                                .map((column) => (
+                                    <DropdownMenuCheckboxItem
+                                        key={column.id}
+                                        className="capitalize"
+                                        checked={column.getIsVisible()}
+                                        onCheckedChange={(value) =>
+                                            column.toggleVisibility(!!value)
+                                        }
+                                    >
+                                        {column.id}
+                                    </DropdownMenuCheckboxItem>
+                                ))}
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </div>
             </div>
             <div className="rounded-md border">
                 <Table>
@@ -307,77 +537,86 @@ export default function ProductsPage() {
                 </div>
             </div>
 
-            {/* DIALOG DE EDIÇÃO DE PRODUTO */}
+            {/* DIALOG DE EDIÇÃO */}
             <Dialog open={openDialog} onOpenChange={setOpenDialog}>
-                <DialogContent>
+                <DialogContent className="sm:max-w-[425px]">
                     <DialogHeader>
-                        <DialogTitle>Editar Produto</DialogTitle>
+                        <DialogTitle>{isNewProduct ? "Novo Produto" : "Editar Produto"}</DialogTitle>
                     </DialogHeader>
-                    <div className="grid gap-4 py-4">
-                        <div className="grid grid-cols-4 items-center gap-4">
-                            <Label htmlFor="title">Título</Label>
-                            <Input
-                                id="title"
-                                value={title}
-                                onChange={(e) => setTitle(e.target.value)}
-                                className="col-span-3"
-                            />
-                        </div>
-                        <div className="grid grid-cols-4 items-center gap-4">
-                            <Label htmlFor="description">Descrição</Label>
-                            <Textarea
-                                id="description"
-                                value={description}
-                                onChange={(e) => setDescription(e.target.value)}
-                                className="col-span-3"
-                            />
-                        </div>
-                        <div className="grid grid-cols-4 items-center gap-4">
-                            <Label htmlFor="avaliation">Avaliação</Label>
-                            <Input
-                                id="avaliation"
-                                type="number"
-                                value={avaliation}
-                                onChange={(e) => {
-                                    const value = parseInt(e.target.value, 10);
-                                    if (!isNaN(value) && value >= 0 && value <= 5) {
-                                        setAvaliation(e.target.value);
-                                    } else if (e.target.value === "") {
-                                        setAvaliation(""); // Permitir limpar o campo
-                                    }
-                                }}
-                                className="col-span-3"
-                            />
-                        </div>
-                        <div className="grid grid-cols-4 items-center gap-4">
-                            <Label htmlFor="price">Preço</Label>
-                            <Input
-                                id="price"
-                                type="number"
-                                value={price}
-                                onChange={(e) => setPrice(e.target.value)}
-                                className="col-span-3"
-                            />
-                        </div>
-                        <div className="grid grid-cols-4 items-center gap-4">
-                            <Label htmlFor="imgUrl">URL da Imagem</Label>
-                            <Input
-                                id="imgUrl"
-                                type="url"
-                                value={imgUrl}
-                                onChange={(e) => setImgUrl(e.target.value)}
-                                className="col-span-3"
-                            />
-                        </div>
-                    </div>
-                    <DialogFooter>
-                        <Button type="button" variant="secondary" onClick={() => setOpenDialog(false)}>
-                            Cancelar
-                        </Button>
-                        <Button onClick={() => handleSave(editingItem)} disabled={loading}>
-                            {loading ? "Salvando..." : "Salvar"}
-                        </Button>
-                    </DialogFooter>
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Detalhes do Produto</CardTitle>
+                            <CardDescription>
+                                {isNewProduct ? "Cadastre um novo produto." : "Edite os dados do produto."}
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-2">
+                            <div className="space-y-1">
+                                <Label htmlFor="name">Nome</Label>
+                                <Input
+                                    id="name"
+                                    value={name}
+                                    onChange={(e) => setName(e.target.value)}
+                                />
+                            </div>
+                            <div className="space-y-1">
+                                <Label htmlFor="description">Descrição</Label>
+                                <Textarea
+                                    id="description"
+                                    value={description}
+                                    onChange={(e) => setDescription(e.target.value)}
+                                />
+                            </div>
+                            <div className="space-y-1">
+                                <Label htmlFor="price">Preço</Label>
+                                <Input
+                                    id="price"
+                                    type="number"
+                                    step="0.01"
+                                    value={price}
+                                    onChange={(e) => setPrice(e.target.value)}
+                                />
+                            </div>
+                            <div className="space-y-1">
+                                <Label htmlFor="category">Categoria</Label>
+                                <select
+                                    id="category"
+                                    value={category}
+                                    onChange={(e) => setCategory(e.target.value)}
+                                    className="w-full border rounded-md p-2"
+                                >
+                                    <option value="">Selecione uma categoria</option>
+                                    {categories.map((cat) => (
+                                        <option key={cat.id} value={cat.id}>{cat.name}</option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div className="space-y-1">
+                                <Label htmlFor="image">Imagem</Label>
+                                <div className="flex items-center gap-4">
+                                    {imagePreview && (
+                                        <img
+                                            src={imagePreview}
+                                            alt="Preview"
+                                            className="h-20 w-20 rounded-md object-cover"
+                                        />
+                                    )}
+                                    <Input
+                                        id="image"
+                                        type="file"
+                                        accept="image/*"
+                                        onChange={handleImageChange}
+                                        className="cursor-pointer"
+                                    />
+                                </div>
+                            </div>
+                        </CardContent>
+                        <CardFooter className="justify-center">
+                            <Button onClick={() => handleSave(editingItem)} disabled={loading}>
+                                {loading ? "Salvando..." : isNewProduct ? "Cadastrar" : "Salvar"}
+                            </Button>
+                        </CardFooter>
+                    </Card>
                 </DialogContent>
             </Dialog>
         </div>
