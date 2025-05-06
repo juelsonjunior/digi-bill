@@ -1,52 +1,73 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { auth } from "@/service/firebase";
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "@/service/firebase";
+import { useEffect, useState } from "react";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { onAuthStateChanged } from "firebase/auth";
+import { doc, onSnapshot } from "firebase/firestore";
+import { auth, db } from "@/service/firebase";
+import { AUTH_ERRORS } from "@/constants/auth";
 
-export function useAuthUser() {
+export const useAuthUser = () => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const callbackUrl = searchParams.get("callbackUrl");
 
-  useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged(async (user) => {
-      if (user) {
-        try {
-          // Consulta o Firestore para verificar se o usuário é admin
-          const userRef = doc(db, "users", user.uid);
-          const userSnap = await getDoc(userRef);
-
-          if (userSnap.exists()) {
-            const userData = userSnap.data();
-            setUser({
-              uid: user.uid,
-              email: user.email,
-              name: user.displayName || "Usuário",
-              photoURL: user.photoURL || null,
-              isAdmin: userData.isAdmin || false, // Verifica diretamente no Firestore
-            });
-          } else {
-            console.error("Usuário não encontrado no Firestore.");
-            setUser(null);
-          }
-        } catch (error) {
-          console.error("Erro ao consultar o Firestore:", error);
-          setUser(null);
-        }
-      } else {
-        setUser(null);
+  const updateUserState = (userData) => {
+    if (!userData) {
+      setUser(null);
+      if (pathname.startsWith("/dashboard")) {
+        router.push("/login");
       }
-      setLoading(false);
-    });
+      return;
+    }
 
-    return () => unsubscribe();
-  }, []);
+    const isAdmin = userData.isAdmin || false;
+    setUser({ ...userData, isAdmin });
 
-  const updateUser = (userData) => {
-    setUser(userData);
-    setLoading(false);
+    // Redirecionamento baseado em permissões
+    if (isAdmin) {
+      if (!pathname.startsWith("/dashboard")) {
+        router.push("/dashboard");
+      }
+    } else {
+      if (pathname.startsWith("/dashboard")) {
+        router.push("/");
+      }
+    }
   };
 
-  return { user, loading, updateUser };
-}
+  useEffect(() => {
+    const unsubscribeAuth = onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        updateUserState(null);
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const userRef = doc(db, "users", user.uid);
+        const unsubscribeUser = onSnapshot(userRef, (doc) => {
+          if (doc.exists()) {
+            updateUserState({ ...user, ...doc.data() });
+          } else {
+            updateUserState(null);
+          }
+          setLoading(false);
+        });
+
+        return () => unsubscribeUser();
+      } catch (error) {
+        console.error("Erro ao buscar dados do usuário:", error);
+        updateUserState(null);
+        setLoading(false);
+      }
+    });
+
+    return () => unsubscribeAuth();
+  }, [pathname]);
+
+  return { user, loading };
+};
