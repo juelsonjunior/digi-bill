@@ -65,7 +65,7 @@ export default function ProductsPage() {
     const { user } = useAuthUser()
     const [data, setData] = useState([])
     const [editingItem, setEditingItem] = useState(null)
-    const [name, setName] = useState("")
+    const [title, setTitle] = useState("")
     const [description, setDescription] = useState("")
     const [price, setPrice] = useState("")
     const [image, setImage] = useState(null)
@@ -147,8 +147,8 @@ export default function ProductsPage() {
         try {
             if (isNewProduct) {
                 // Validações antes de cadastrar
-                if (!name) {
-                    toast.error("O nome é obrigatório");
+                if (!title) {
+                    toast.error("O titulo é obrigatório");
                     setLoading(false);
                     return;
                 }
@@ -176,7 +176,7 @@ export default function ProductsPage() {
                 try {
                     const productRef = doc(collection(db, "products"));
                     const productData = {
-                        name,
+                        title,
                         description,
                         price: parseFloat(price),
                         imageName,
@@ -201,8 +201,8 @@ export default function ProductsPage() {
                 }
             } else {
                 // Validações antes de atualizar
-                if (!name) {
-                    toast.error("O nome é obrigatório");
+                if (!title) {
+                    toast.error("O titulo é obrigatório");
                     setLoading(false);
                     return;
                 }
@@ -214,7 +214,7 @@ export default function ProductsPage() {
 
                 const productRef = doc(db, "products", item.id);
                 const updateData = {
-                    name,
+                    title,
                     description,
                     price: parseFloat(price),
                     updatedAt: new Date(),
@@ -270,7 +270,7 @@ export default function ProductsPage() {
     };
 
     const resetForm = () => {
-        setName("")
+        setTitle("")
         setDescription("")
         setPrice("")
         setImage(null)
@@ -288,7 +288,7 @@ export default function ProductsPage() {
     const handleEdit = (product) => {
         console.log("Editando produto:", product)
         setEditingItem(product)
-        setName(product.name || "")
+        setTitle(product.title || "")
         setDescription(product.description || "")
         setPrice(product.price ? product.price.toString() : "")
         setImagePreview(product.imageUrl || "")
@@ -343,7 +343,7 @@ export default function ProductsPage() {
             },
         },
         {
-            accessorKey: "name",
+            accessorKey: "title",
             header: ({ column }) => (
                 <Button
                     variant="ghost"
@@ -351,10 +351,10 @@ export default function ProductsPage() {
                         column.toggleSorting(column.getIsSorted() === "asc")
                     }
                 >
-                    Nome <ArrowUpDown className="ml-2 h-4 w-4" />
+                    Titulo <ArrowUpDown className="ml-2 h-4 w-4" />
                 </Button>
             ),
-            cell: ({ row }) => <div>{row.getValue("name")}</div>,
+            cell: ({ row }) => <div>{row.getValue("title")}</div>,
         },
         {
             accessorKey: "description",
@@ -552,11 +552,11 @@ export default function ProductsPage() {
                         </CardHeader>
                         <CardContent className="space-y-2">
                             <div className="space-y-1">
-                                <Label htmlFor="name">Nome</Label>
+                                <Label htmlFor="name">Titulo</Label>
                                 <Input
                                     id="name"
-                                    value={name}
-                                    onChange={(e) => setName(e.target.value)}
+                                    value={title}
+                                    onChange={(e) => setTitle(e.target.value)}
                                 />
                             </div>
                             <div className="space-y-1">
