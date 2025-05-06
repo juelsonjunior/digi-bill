@@ -67,9 +67,7 @@ export const getProductById = async (idProducts) => {
 export const searchProducts = async (searchParams) => {
   try {
     const productCollection = collection(db, "products");
-
     const q = query(productCollection);
-
     const querySnapshot = await getDocs(q);
 
     const products = querySnapshot.docs.map((doc) => ({
@@ -77,17 +75,64 @@ export const searchProducts = async (searchParams) => {
       ...doc.data(),
     }));
 
-    // Configuração do Fuse.js
-    const fuse = new Fuse(products, {
-      keys: ["title"], // Campos a serem pesquisados
-      threshold: 0.3,
+    // Se não houver termo de busca, retorna os 5 produtos mais recentes
+    if (!searchParams.trim()) {
+      return products.slice(0, 5);
+    }
+
+    // Normaliza o termo de busca
+    const normalizedSearch = searchParams.toLowerCase().trim();
+
+    // Busca exata primeiro
+    const exactMatches = products.filter(product => {
+      const title = (product.title || '').toLowerCase();
+      const name = (product.name || '').toLowerCase();
+      return title === normalizedSearch || name === normalizedSearch;
     });
 
-    // Realiza a busca
-    const results = fuse.search(searchParams);
+    // Busca parcial
+    const partialMatches = products.filter(product => {
+      const title = (product.title || '').toLowerCase();
+      const name = (product.name || '').toLowerCase();
+      
+      // Verifica se o termo de busca está contido no título ou nome
+      const containsSearch = title.includes(normalizedSearch) || name.includes(normalizedSearch);
+      
+      // Verifica se as palavras do termo de busca estão presentes
+      const searchWords = normalizedSearch.split(' ');
+      const hasAllWords = searchWords.every(word => 
+        title.includes(word) || name.includes(word)
+      );
 
+      return containsSearch || hasAllWords;
+    });
 
-    return results.map((result) => result.item);
+    // Remove duplicatas e combina os resultados
+    const allMatches = [...exactMatches, ...partialMatches];
+    const uniqueMatches = Array.from(new Map(allMatches.map(item => [item.id, item])).values());
+
+    // Ordena os resultados por relevância
+    return uniqueMatches.sort((a, b) => {
+      const aTitle = (a.title || '').toLowerCase();
+      const bTitle = (b.title || '').toLowerCase();
+      
+      // Prioriza resultados que começam com o termo de busca
+      const aStartsWith = aTitle.startsWith(normalizedSearch);
+      const bStartsWith = bTitle.startsWith(normalizedSearch);
+      
+      if (aStartsWith && !bStartsWith) return -1;
+      if (!aStartsWith && bStartsWith) return 1;
+      
+      // Depois prioriza resultados que contêm o termo de busca
+      const aContains = aTitle.includes(normalizedSearch);
+      const bContains = bTitle.includes(normalizedSearch);
+      
+      if (aContains && !bContains) return -1;
+      if (!aContains && bContains) return 1;
+      
+      // Por fim, ordena alfabeticamente
+      return aTitle.localeCompare(bTitle);
+    });
   } catch (error) {
     console.log("Error searchProduct:", error);
     throw new Error("Erro ao pesquisar produto");
