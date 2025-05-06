@@ -15,9 +15,9 @@ export function Products({ product }) {
     <div className="w-full max-w-[300px] rounded-lg flex flex-col">
       {/* Imagem */}
       <div className="bg-gray-100 dark:bg-gray-900 h-40 w-full rounded-lg flex items-center justify-center">
-        {product.imgUrl ? (
+        {product.imageName ? (
           <Image
-            src={`/products/${product.imgUrl}`}
+            src={`/products/${product.imageName}`}
             alt={product.title}
             width={100}
             height={100}
