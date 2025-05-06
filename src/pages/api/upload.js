@@ -1,0 +1,61 @@
+import formidable from 'formidable';
+import fs from 'fs';
+import path from 'path';
+
+export const config = {
+    api: {
+        bodyParser: false,
+    },
+};
+
+export default async function handler(req, res) {
+    if (req.method !== 'POST') {
+        return res.status(405).json({ error: 'Método não permitido' });
+    }
+
+    try {
+        const uploadDir = path.join(process.cwd(), 'public', 'products');
+        if (!fs.existsSync(uploadDir)) {
+            fs.mkdirSync(uploadDir, { recursive: true });
+        }
+
+        const form = formidable({
+            uploadDir,
+            keepExtensions: true,
+            multiples: false,
+        });
+
+        form.parse(req, (err, fields, files) => {
+            if (err) {
+                console.error('Erro no parse:', err);
+                return res.status(500).json({ error: 'Erro ao processar upload' });
+            }
+
+            console.log('Arquivos recebidos:', files);
+
+            const file = files.file;
+            if (!file || !file[0]) {
+                return res.status(400).json({ error: 'Nenhum arquivo enviado' });
+            }
+
+            const uploadedFile = file[0];
+            if (!uploadedFile.filepath) {
+                return res.status(400).json({ error: 'Caminho do arquivo inválido' });
+            }
+
+            const fileName = `${Date.now()}_${uploadedFile.originalFilename}`;
+            const newPath = path.join(uploadDir, fileName);
+
+            fs.rename(uploadedFile.filepath, newPath, (err) => {
+                if (err) {
+                    console.error('Erro ao mover arquivo:', err);
+                    return res.status(500).json({ error: 'Erro ao salvar arquivo' });
+                }
+                res.status(200).json({ fileName });
+            });
+        });
+    } catch (error) {
+        console.error('Erro no handler:', error);
+        res.status(500).json({ error: 'Erro interno do servidor' });
+    }
+} 
