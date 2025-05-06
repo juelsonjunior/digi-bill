@@ -1,4 +1,4 @@
-import { doc, getDoc, setDoc } from "firebase/firestore";
+import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
 import { auth, db } from "./firebase";
 import {
   createUserWithEmailAndPassword,
@@ -8,25 +8,70 @@ import {
   signInWithPopup,
   signOut,
 } from "firebase/auth";
+import { AUTH_ERRORS, AUTH_VALIDATIONS } from "@/constants/auth";
 
+// Funções auxiliares
+const getErrorMessage = (code) => {
+  switch (code) {
+    case "auth/invalid-credential":
+    case "auth/wrong-password":
+      return AUTH_ERRORS.INVALID_CREDENTIALS;
+    case "auth/user-not-found":
+      return AUTH_ERRORS.USER_NOT_FOUND;
+    case "auth/email-already-in-use":
+      return AUTH_ERRORS.EMAIL_IN_USE;
+    case "auth/weak-password":
+      return AUTH_ERRORS.WEAK_PASSWORD;
+    case "auth/invalid-email":
+      return AUTH_ERRORS.INVALID_EMAIL;
+    case "auth/network-request-failed":
+      return "Erro de conexão. Verifique sua internet e tente novamente.";
+    case "auth/too-many-requests":
+      return "Muitas tentativas. Tente novamente mais tarde.";
+    case "auth/operation-not-allowed":
+      return "Operação não permitida. Contate o administrador.";
+    case "auth/user-disabled":
+      return "Usuário desativado. Contate o administrador.";
+    default:
+      console.error("Erro de autenticação:", code);
+      return AUTH_ERRORS.DEFAULT;
+  }
+};
+
+const validateEmail = (email) => {
+  if (!email) throw new Error(AUTH_ERRORS.INVALID_EMAIL);
+  if (!AUTH_VALIDATIONS.EMAIL_REGEX.test(email)) {
+    throw new Error(AUTH_ERRORS.INVALID_EMAIL);
+  }
+};
+
+const validatePassword = (password) => {
+  if (!password) throw new Error(AUTH_ERRORS.WEAK_PASSWORD);
+  if (password.length < AUTH_VALIDATIONS.MIN_PASSWORD_LENGTH) {
+    throw new Error(AUTH_ERRORS.WEAK_PASSWORD);
+  }
+};
+
+// Funções principais
 export const login = async (email, password) => {
   try {
+    validateEmail(email);
+    validatePassword(password);
+
     const credentialUser = await signInWithEmailAndPassword(auth, email, password);
     const user = credentialUser.user;
 
-    // Verifica se o usuário é admin no Firestore
     const userRef = doc(db, "users", user.uid);
     const userSnap = await getDoc(userRef);
 
-    if (userSnap.exists()) {
-      const userData = userSnap.data();
-      return { ...user, isAdmin: userData.isAdmin || false }; // Retorna o usuário com a propriedade isAdmin
-    } else {
-      throw new Error("Usuário não encontrado no banco de dados.");
+    if (!userSnap.exists()) {
+      throw new Error(AUTH_ERRORS.USER_NOT_FOUND);
     }
+
+    const userData = userSnap.data();
+    return { ...user, isAdmin: userData.isAdmin || false };
   } catch (error) {
-    console.error("Erro login", error);
-    throw new Error("Erro ao logar usuário.");
+    throw new Error(getErrorMessage(error.code));
   }
 };
 
@@ -36,12 +81,10 @@ export const loginWithGoogle = async () => {
     const result = await signInWithPopup(auth, provider);
     const user = result.user;
 
-    // Verifica se o usuário já existe no Firestore
     const userRef = doc(db, "users", user.uid);
     const userSnap = await getDoc(userRef);
 
     if (!userSnap.exists()) {
-      // Cria o documento do usuário no Firestore
       await setDoc(userRef, {
         email: user.email,
         name: user.displayName || "Usuário",
@@ -51,41 +94,47 @@ export const loginWithGoogle = async () => {
       });
     }
 
-    return user; // Retorna o usuário autenticado
+    return user;
   } catch (error) {
-    console.error("Erro loginWithGoogle", error);
-    throw new Error("Erro ao logar usuário com Google.");
+    throw new Error(getErrorMessage(error.code));
   }
 };
 
-export const register = async (email, password) => {
+export const register = async (email, password, name, isAdmin) => {
   try {
-    const credentialUser = await createUserWithEmailAndPassword(auth, email, password);
-    const user = credentialUser.user;
+    validateEmail(email);
+    validatePassword(password);
+    if (!name) throw new Error("O nome é obrigatório");
 
-    // Cria o documento do usuário no Firestore
-    const userRef = doc(db, "users", user.uid);
-    await setDoc(userRef, {
+    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+    const user = userCredential.user;
+
+    const userDoc = {
+      uid: user.uid,
       email: user.email,
-      name: user.displayName || "Usuário",
-      photoURL: user.photoURL || null,
-      isAdmin: false, // Define como não admin por padrão
-      createdAt: new Date(),
-    });
+      name,
+      isAdmin,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    };
 
-    return { ...user, isAdmin: false }; // Retorna o usuário com a propriedade isAdmin
+    await setDoc(doc(db, "users", user.uid), userDoc);
+
+    await signOut(auth);
+
+    return userDoc;
   } catch (error) {
-    console.error("Erro register", error);
-    throw new Error("Erro ao registrar usuário.");
+    console.error("Erro no registro:", error);
+    throw new Error(getErrorMessage(error.code));
   }
 };
 
 export const resendPassword = async (email) => {
   try {
+    validateEmail(email);
     await sendPasswordResetEmail(auth, email);
   } catch (error) {
-    console.error("Erro resendPassword", error);
-    throw new Error("Erro ao redefinir a senha.");
+    throw new Error(getErrorMessage(error.code));
   }
 };
 
@@ -93,7 +142,6 @@ export const logout = async () => {
   try {
     await signOut(auth);
   } catch (error) {
-    console.error("Erro logout", error);
-    throw new Error("Erro ao deslogar usuário.");
+    throw new Error(getErrorMessage(error.code));
   }
 };
