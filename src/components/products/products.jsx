@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { formatTitleProduct } from "@/utils/formatTitleProducts";
 import { shortDescription } from "@/utils/shortDescription";
+import Image from "next/image";
+import { ImageIcon } from "lucide-react";
 
 export function Products({ product }) {
   const [baseStarAvaliation] = useState(5);
@@ -12,7 +14,19 @@ export function Products({ product }) {
   return (
     <div className="w-full max-w-[300px] rounded-lg flex flex-col">
       {/* Imagem */}
-      <div className="bg-gray-100 dark:bg-gray-900 h-40 w-full rounded-lg"></div>
+      <div className="bg-gray-100 dark:bg-gray-900 h-40 w-full rounded-lg flex items-center justify-center">
+        {product.imgUrl ? (
+          <Image
+            src={`/products/${product.imgUrl}`}
+            alt={product.title}
+            width={100}
+            height={100}
+            className="w-full h-full object-cover"
+          />
+        ) : (
+          <ImageIcon className="h-16 w-16 text-muted-foreground" />
+        )}
+      </div>
 
       {/* Informações do Produto */}
       <div className="mt-3 flex-1">
@@ -39,7 +53,7 @@ export function Products({ product }) {
                     size={15}
                     className="text-yellow-500"
                   />
-                ))} 
+                ))}
               </div>
               <div className="absolute flex">
                 {[...Array(baseStarAvaliation)].map((_, index) => (
