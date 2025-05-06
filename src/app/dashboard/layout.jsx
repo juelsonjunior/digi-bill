@@ -23,7 +23,11 @@ import {
   ShoppingCart,
   Tag,
   Users,
+  LogOut,
 } from "lucide-react";
+import { logout } from "@/service/auth";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 
 const items = [
   { title: "Usuários", url: "/dashboard/users", icon: Users },
@@ -41,6 +45,17 @@ const items = [
 export default function Layout({ children }) {
   const { user, loading } = useAuthUser();
   const router = useRouter();
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      toast.success("Você saiu com sucesso!");
+      router.push("/login");
+    } catch (error) {
+      console.error("Erro ao sair:", error);
+      toast.error("Erro ao sair. Tente novamente.");
+    }
+  };
 
   if (loading) {
     return <p>Carregando...</p>;
@@ -91,20 +106,30 @@ export default function Layout({ children }) {
           </SidebarGroup>
         </SidebarContent>
         <SidebarFooter>
-          <div className="flex items-center gap-2 p-2">
-            <img
-              src="https://github.com/shadcn.png"
-              alt="User Avatar"
-              className="w-10 h-10 rounded-full"
-            />
-            <div>
-              <p className="text-sm font-medium text-white">
-                {user?.name || "Admin"}
-              </p>
-              <p className="text-xs text-gray-400">
-                {user?.email || "admin@example.com"}
-              </p>
+          <div className="flex flex-col gap-2 p-2">
+            <div className="flex items-center gap-2">
+              <img
+                src={user?.photoURL || "https://github.com/shadcn.png"}
+                alt="User Avatar"
+                className="w-10 h-10 rounded-full"
+              />
+              <div>
+                <p className="text-sm font-medium text-white">
+                  {user?.name || "Admin"}
+                </p>
+                <p className="text-xs text-gray-400">
+                  {user?.email || "admin@example.com"}
+                </p>
+              </div>
             </div>
+            <Button
+              variant="ghost"
+              className="w-full justify-start text-red-500 hover:text-red-600 hover:bg-red-500/10"
+              onClick={handleLogout}
+            >
+              <LogOut className="mr-2 h-4 w-4" />
+              Sair
+            </Button>
           </div>
         </SidebarFooter>
       </Sidebar>
