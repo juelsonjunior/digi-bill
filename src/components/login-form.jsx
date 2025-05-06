@@ -1,36 +1,35 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { toast } from "sonner";
 import {
   login,
   loginWithGoogle,
   register,
   resendPassword,
 } from "@/service/auth";
-import { useAuthUser } from "@/hooks/useAuthUser";
+import { AUTH_MESSAGES } from "@/constants/auth";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { IconEye, IconEyeOff, IconArrowNarrowLeft } from "@tabler/icons-react";
 
-export function LoginForm({ className, ...props }) {
-  const { updateUser } = useAuthUser(); // Hook para atualizar o estado do usuário
+export const LoginForm = () => {
   const [isSignMode, setIsSignMode] = useState(true);
   const [isResendPasswordMode, setIsResendPasswordMode] = useState(false);
-  const [formData, setFormData] = useState({ email: "", password: "" });
+  const [formData, setFormData] = useState({ email: "", password: "", name: "" });
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const callbackUrl = searchParams.get("callbackUrl");
 
-  // Atualiza os campos do formulário
   const handleInputChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  // Submissão do formulário
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -40,53 +39,60 @@ export function LoginForm({ className, ...props }) {
         await resendPassword(formData.email);
         toast.success("Email de redefinição enviado!");
         setFormData({ email: "" });
+        setIsResendPasswordMode(false);
       } else if (isSignMode) {
         const user = await login(formData.email, formData.password);
-        updateUser(user); // Atualiza o estado do usuário imediatamente
-        toast.success("Login realizado com sucesso!");
+        toast.success(AUTH_MESSAGES.LOGIN_SUCCESS);
+
         if (user.isAdmin) {
           router.push("/dashboard");
+        } else if (callbackUrl) {
+          router.push(callbackUrl);
         } else {
           router.push("/");
         }
       } else {
-        const user = await register(formData.email, formData.password);
-        toast.success("Usuário registrado com sucesso!");
-        updateUser(user); // Atualiza o estado do usuário imediatamente
+        const user = await register(formData.email, formData.password, formData.name);
+        toast.success(AUTH_MESSAGES.REGISTER_SUCCESS);
+        setIsSignMode(true);
+        setFormData({ email: "", password: "", name: "" });
       }
     } catch (error) {
-      toast.error(error.message || "Erro ao processar a solicitação.");
+      console.error("Erro no formulário:", error);
+      toast.error(error.message);
     } finally {
       setLoading(false);
     }
   };
 
-  // Login com Google
   const handleLoginWithGoogle = async () => {
     setLoading(true);
+
     try {
       const user = await loginWithGoogle();
-      updateUser(user); // Atualiza o estado do usuário imediatamente
-      toast.success("Login com Google realizado com sucesso!");
+      toast.success(AUTH_MESSAGES.LOGIN_SUCCESS);
+
       if (user.isAdmin) {
         router.push("/dashboard");
+      } else if (callbackUrl) {
+        router.push(callbackUrl);
       } else {
         router.push("/");
       }
     } catch (error) {
-      toast.error(error.message || "Erro ao realizar login com Google.");
+      console.error("Erro no login com Google:", error);
+      toast.error(error.message);
     } finally {
       setLoading(false);
     }
   };
 
-  // Alternar visibilidade da senha
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
   };
 
   return (
-    <div className={`flex flex-col gap-6 ${className}`} {...props}>
+    <div className="flex flex-col gap-6">
       <div className="flex flex-col items-center gap-2">
         <Link href="/">
           <h1 className="text-xl font-bold">DigiBill</h1>
@@ -107,13 +113,12 @@ export function LoginForm({ className, ...props }) {
       </div>
 
       <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
-        {/* Campo de Email */}
         <div className="grid gap-2">
           <Label htmlFor="email">Email</Label>
           <Input
             id="email"
-            type="email"
             name="email"
+            type="email"
             placeholder="usuario@gmail.com"
             value={formData.email}
             onChange={handleInputChange}
@@ -121,55 +126,69 @@ export function LoginForm({ className, ...props }) {
           />
         </div>
 
-        {/* Campo de Senha */}
         {!isResendPasswordMode && (
-          <div className="grid gap-2">
-            <div className="flex justify-between">
-              <Label htmlFor="password">Senha</Label>
-              {isSignMode && (
+          <>
+            {!isSignMode && (
+              <div className="grid gap-2">
+                <Label htmlFor="name">Nome</Label>
+                <Input
+                  id="name"
+                  name="name"
+                  type="text"
+                  placeholder="Seu nome"
+                  value={formData.name || ""}
+                  onChange={handleInputChange}
+                  required
+                />
+              </div>
+            )}
+
+            <div className="grid gap-2">
+              <div className="flex justify-between">
+                <Label htmlFor="password">Senha</Label>
+                {isSignMode && (
+                  <button
+                    type="button"
+                    className="text-sm text-blue-500 hover:underline"
+                    onClick={() => setIsResendPasswordMode(true)}
+                  >
+                    Esqueceu a senha?
+                  </button>
+                )}
+              </div>
+              <div className="relative">
+                <Input
+                  id="password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="******"
+                  value={formData.password}
+                  onChange={handleInputChange}
+                  required={!isResendPasswordMode}
+                />
                 <button
                   type="button"
-                  className="text-sm text-blue-500 hover:underline"
-                  onClick={() => setIsResendPasswordMode(true)}
+                  className="absolute right-2 top-2 text-gray-500"
+                  onClick={togglePasswordVisibility}
                 >
-                  Esqueceu a senha?
+                  {showPassword ? <IconEye /> : <IconEyeOff />}
                 </button>
-              )}
+              </div>
             </div>
-            <div className="relative">
-              <Input
-                id="password"
-                type={showPassword ? "text" : "password"}
-                name="password"
-                placeholder="******"
-                value={formData.password}
-                onChange={handleInputChange}
-                required={!isResendPasswordMode}
-              />
-              <button
-                type="button"
-                className="absolute right-2 top-2 text-gray-500"
-                onClick={togglePasswordVisibility}
-              >
-                {showPassword ? <IconEye /> : <IconEyeOff />}
-              </button>
-            </div>
-          </div>
+          </>
         )}
 
-        {/* Botão de Enviar */}
         <Button type="submit" className="w-full" disabled={loading}>
           {loading
             ? "Processando..."
             : isResendPasswordMode
-            ? "Enviar Link"
-            : isSignMode
-            ? "Entrar"
-            : "Cadastrar"}
+              ? "Enviar Link"
+              : isSignMode
+                ? "Entrar"
+                : "Cadastrar"}
         </Button>
       </form>
 
-      {/* Login com Google */}
       {!isResendPasswordMode && isSignMode && (
         <div className="flex flex-col items-center gap-4">
           <span className="text-sm text-gray-500">Ou</span>
@@ -183,7 +202,6 @@ export function LoginForm({ className, ...props }) {
         </div>
       )}
 
-      {/* Voltar da redefinição de senha */}
       {isResendPasswordMode && (
         <div className="flex justify-center">
           <Button
@@ -197,4 +215,4 @@ export function LoginForm({ className, ...props }) {
       )}
     </div>
   );
-}
+};
