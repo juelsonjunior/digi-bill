@@ -75,6 +75,7 @@ export default function ProductsPage() {
     const [isNewProduct, setIsNewProduct] = useState(false)
     const [category, setCategory] = useState("")
     const [categories, setCategories] = useState([])
+    const [errors, setErrors] = useState({})
     let imageName = ""
 
     useEffect(() => {
@@ -142,39 +143,51 @@ export default function ProductsPage() {
         }
     };
 
+    const validateForm = () => {
+        const newErrors = {}
+
+        if (!title.trim()) {
+            newErrors.title = "O título é obrigatório"
+        }
+
+        if (!price) {
+            newErrors.price = "O preço é obrigatório"
+        } else if (isNaN(price) || parseFloat(price) <= 0) {
+            newErrors.price = "O preço deve ser maior que zero"
+        }
+
+        if (isNewProduct && !image) {
+            newErrors.image = "A imagem é obrigatória"
+        }
+
+        if (!category) {
+            newErrors.category = "A categoria é obrigatória"
+        }
+
+        setErrors(newErrors)
+        return Object.keys(newErrors).length === 0
+    }
+
     const handleSave = async (item) => {
-        setLoading(true);
+        if (!validateForm()) {
+            return
+        }
+
+        setLoading(true)
         try {
             if (isNewProduct) {
-                // Validações antes de cadastrar
-                if (!title) {
-                    toast.error("O titulo é obrigatório");
-                    setLoading(false);
-                    return;
-                }
-                if (!price) {
-                    toast.error("O preço é obrigatório");
-                    setLoading(false);
-                    return;
-                }
-                if (!image) {
-                    toast.error("A imagem é obrigatória");
-                    setLoading(false);
-                    return;
-                }
-
-                let imageName = "";
+                let imageName = ""
                 try {
-                    imageName = await handleImageUpload(image);
+                    imageName = await handleImageUpload(image)
                 } catch (uploadError) {
-                    console.error("Erro ao enviar a imagem:", uploadError);
-                    toast.error("Erro ao enviar a imagem. Tente novamente.");
-                    setLoading(false);
-                    return;
+                    console.error("Erro ao enviar a imagem:", uploadError)
+                    toast.error("Erro ao enviar a imagem. Tente novamente.")
+                    setLoading(false)
+                    return
                 }
 
                 try {
-                    const productRef = doc(collection(db, "products"));
+                    const productRef = doc(collection(db, "products"))
                     const productData = {
                         title,
                         description,
@@ -183,77 +196,65 @@ export default function ProductsPage() {
                         createdAt: new Date(),
                         updatedAt: new Date(),
                         category: category,
-                    };
+                    }
 
-                    await setDoc(productRef, productData);
-                    const querySnapshot = await getDocs(collection(db, "products"));
+                    await setDoc(productRef, productData)
+                    const querySnapshot = await getDocs(collection(db, "products"))
                     const fetchedData = querySnapshot.docs.map((doc) => ({
                         id: doc.id,
                         ...doc.data(),
-                    }));
-                    setData(fetchedData);
-                    toast.success("Produto cadastrado com sucesso!");
-                    setOpenDialog(false);
-                    resetForm();
+                    }))
+                    setData(fetchedData)
+                    toast.success("Produto cadastrado com sucesso!")
+                    setOpenDialog(false)
+                    resetForm()
                 } catch (dbError) {
-                    console.error("Erro ao salvar produto:", dbError);
-                    toast.error("Erro ao salvar produto. Tente novamente.");
+                    console.error("Erro ao salvar produto:", dbError)
+                    toast.error("Erro ao salvar produto. Tente novamente.")
                 }
             } else {
-                // Validações antes de atualizar
-                if (!title) {
-                    toast.error("O titulo é obrigatório");
-                    setLoading(false);
-                    return;
-                }
-                if (!price) {
-                    toast.error("O preço é obrigatório");
-                    setLoading(false);
-                    return;
-                }
-
-                const productRef = doc(db, "products", item.id);
+                const productRef = doc(db, "products", item.id)
                 const updateData = {
                     title,
                     description,
                     price: parseFloat(price),
                     updatedAt: new Date(),
                     category: category,
-                };
+                }
 
                 if (image) {
                     try {
-                        const imageName = await handleImageUpload(image);
-                        updateData.imageName = imageName;
+                        const imageName = await handleImageUpload(image)
+                        updateData.imageName = imageName
                     } catch (uploadError) {
-                        console.error("Erro ao enviar a nova imagem:", uploadError);
-                        toast.error("Erro ao enviar a nova imagem. Tente novamente.");
-                        setLoading(false);
-                        return;
+                        console.error("Erro ao enviar a nova imagem:", uploadError)
+                        toast.error("Erro ao enviar a nova imagem. Tente novamente.")
+                        setLoading(false)
+                        return
                     }
                 }
 
                 try {
-                    await updateDoc(productRef, updateData);
+                    await updateDoc(productRef, updateData)
                     const newData = data.map((d) =>
                         d.id === item.id ? { ...d, ...updateData } : d
-                    );
-                    setData(newData);
-                    toast.success("Produto atualizado com sucesso!");
-                    setOpenDialog(false);
-                    resetForm();
+                    )
+                    setData(newData)
+                    toast.success("Produto atualizado com sucesso!")
+                    setOpenDialog(false)
+                    resetForm()
                 } catch (dbError) {
-                    console.error("Erro ao atualizar produto:", dbError);
-                    toast.error("Erro ao atualizar produto. Tente novamente.");
+                    console.error("Erro ao atualizar produto:", dbError)
+                    toast.error("Erro ao atualizar produto. Tente novamente.")
                 }
             }
         } catch (error) {
-            console.error("Erro ao salvar produto:", error);
-            toast.error(`Erro ao salvar produto: ${error.message}`);
+            console.error("Erro ao salvar produto:", error)
+            toast.error(`Erro ao salvar produto: ${error.message}`)
         } finally {
-            setLoading(false);
+            setLoading(false)
         }
-    };
+    }
 
     const handleDelete = async (item) => {
         if (window.confirm("Tem certeza que deseja excluir este produto?")) {
@@ -277,6 +278,7 @@ export default function ProductsPage() {
         setImagePreview("")
         setCategory("")
         setEditingItem(null)
+        setErrors({})
     }
 
     const handleNewProduct = () => {
@@ -291,7 +293,7 @@ export default function ProductsPage() {
         setTitle(product.title || "")
         setDescription(product.description || "")
         setPrice(product.price ? product.price.toString() : "")
-        setImagePreview(product.imageUrl || "")
+        setImagePreview(product.imageName ? `/products/${product.imageName}` : "")
         setIsNewProduct(false)
         setOpenDialog(true)
         setCategory(product.category || "")
@@ -372,7 +374,10 @@ export default function ProductsPage() {
                 const price = row.getValue("price")
                 // Garantir que o preço seja um número
                 const priceNumber = typeof price === 'string' ? parseFloat(price) : price
-                return <div>R$ {priceNumber?.toFixed(2) || '0.00'}</div>
+
+                const formattedPrice = new Intl.NumberFormat('pt-AO', { style: 'currency', currency: 'AOA' }).format(priceNumber)
+
+                return <div>{formattedPrice}</div>
             },
         },
         {
@@ -553,7 +558,11 @@ export default function ProductsPage() {
                                     id="name"
                                     value={title}
                                     onChange={(e) => setTitle(e.target.value)}
+                                    className={errors.title ? "border-red-500" : ""}
                                 />
+                                {errors.title && (
+                                    <p className="text-sm text-red-500">{errors.title}</p>
+                                )}
                             </div>
                             <div className="space-y-1">
                                 <Label htmlFor="description">Descrição</Label>
@@ -571,7 +580,11 @@ export default function ProductsPage() {
                                     step="0.01"
                                     value={price}
                                     onChange={(e) => setPrice(e.target.value)}
+                                    className={errors.price ? "border-red-500" : ""}
                                 />
+                                {errors.price && (
+                                    <p className="text-sm text-red-500">{errors.price}</p>
+                                )}
                             </div>
                             <div className="space-y-1">
                                 <Label htmlFor="category">Categoria</Label>
@@ -579,13 +592,16 @@ export default function ProductsPage() {
                                     id="category"
                                     value={category}
                                     onChange={(e) => setCategory(e.target.value)}
-                                    className="w-full border rounded-md p-2"
+                                    className={`w-full border rounded-md p-2 ${errors.category ? "border-red-500" : ""}`}
                                 >
                                     <option value="">Selecione uma categoria</option>
                                     {categories.map((cat) => (
                                         <option key={cat.id} value={cat.id}>{cat.name}</option>
                                     ))}
                                 </select>
+                                {errors.category && (
+                                    <p className="text-sm text-red-500">{errors.category}</p>
+                                )}
                             </div>
                             <div className="space-y-1">
                                 <Label htmlFor="image">Imagem</Label>
@@ -602,9 +618,12 @@ export default function ProductsPage() {
                                         type="file"
                                         accept="image/*"
                                         onChange={handleImageChange}
-                                        className="cursor-pointer"
+                                        className={`cursor-pointer ${errors.image ? "border-red-500" : ""}`}
                                     />
                                 </div>
+                                {errors.image && (
+                                    <p className="text-sm text-red-500">{errors.image}</p>
+                                )}
                             </div>
                         </CardContent>
                         <CardFooter className="justify-center">
