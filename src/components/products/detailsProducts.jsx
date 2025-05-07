@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { useContext, useState } from "react";
 import { toast } from "sonner";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ImageIcon } from "lucide-react";
 
 export function DetailsProduct({ product }) {
   const [baseStarAvaliation] = useState(5);
@@ -49,14 +50,18 @@ export function DetailsProduct({ product }) {
 
   return (
     <div className="flex flex-col md:flex-row gap-8">
-      <div className="flex flex-col items-center md:w-1/3 gap-3">
-        <Image
-          src="https://fakeimg.pl/300x300/"
-          alt="Imagem do Produto"
-          width={300}
-          height={200}
-          className="rounded-md object-cover"
-        />
+      <div className="flex flex-col items-center md:w-1/3 gap-3 justify-center">
+        {product.imageName ? (
+          <Image
+            src={`/products/${product.imageName}`}
+            alt={product.title}
+            width={100}
+            height={100}
+            className="w-full h-full object-cover"
+          />
+        ) : (
+          <ImageIcon className="h-16 w-16 text-muted-foreground" />
+        )}
       </div>
 
       <div className="flex flex-col md:w-2/3 gap-4">
@@ -103,7 +108,11 @@ export function DetailsProduct({ product }) {
           <span className="text-2xl font-bold text-gray-800 dark:text-white">
             {product.price}kz
           </span>
-          <span className="text-lg line-through text-gray-500">500kz</span>
+        </div>
+        <div className="flex items-baseline gap-4">
+          <span className="text-sm text-gray-800 dark:text-white">
+            Categoria: {product.category}
+          </span>
         </div>
 
         {/* Botões de ação */}
