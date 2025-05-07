@@ -357,11 +357,6 @@ export default function ProductsPage() {
             cell: ({ row }) => <div>{row.getValue("title")}</div>,
         },
         {
-            accessorKey: "description",
-            header: "Descrição",
-            cell: ({ row }) => <div>{row.getValue("description")}</div>,
-        },
-        {
             accessorKey: "price",
             header: ({ column }) => (
                 <Button
@@ -382,6 +377,7 @@ export default function ProductsPage() {
         },
         {
             id: "actions",
+            header: "Acções",
             cell: ({ row }) => (
                 <div className="flex gap-2">
                     <Button
@@ -539,7 +535,7 @@ export default function ProductsPage() {
 
             {/* DIALOG DE EDIÇÃO */}
             <Dialog open={openDialog} onOpenChange={setOpenDialog}>
-                <DialogContent className="sm:max-w-[425px]">
+                <DialogContent className="sm:max-w-[425px] max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle>{isNewProduct ? "Novo Produto" : "Editar Produto"}</DialogTitle>
                     </DialogHeader>
