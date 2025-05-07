@@ -28,6 +28,7 @@ import {
 import { logout } from "@/service/auth";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Loading } from "@/components/loading";
 
 const items = [
   { title: "Usuários", url: "/dashboard/users", icon: Users },
@@ -58,7 +59,7 @@ export default function Layout({ children }) {
   };
 
   if (loading) {
-    return <p>Carregando...</p>;
+    return <Loading className="h-screen" size="lg" />;
   }
 
   if (!user?.isAdmin) {
