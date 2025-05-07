@@ -426,10 +426,10 @@ export default function ProductsPage() {
         <div className="w-full">
             <div className="flex items-center justify-between py-4">
                 <Input
-                    placeholder="Filtrar por nome..."
-                    value={table.getColumn("name")?.getFilterValue() ?? ""}
+                    placeholder="Filtrar por titulo..."
+                    value={table.getColumn("title")?.getFilterValue() ?? ""}
                     onChange={(event) =>
-                        table.getColumn("name")?.setFilterValue(event.target.value)
+                        table.getColumn("title")?.setFilterValue(event.target.value)
                     }
                     className="max-w-sm"
                 />
