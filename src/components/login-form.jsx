@@ -101,18 +101,30 @@ export const LoginForm = () => {
           {isResendPasswordMode ? "Redefinir Senha" : "Bem-vindo ao DigiBill"}
         </h2>
         {!isResendPasswordMode && (
-          <button
-            className="text-sm text-blue-500 hover:underline"
-            onClick={() => setIsSignMode(!isSignMode)}
-          >
-            {isSignMode
-              ? "Não tem uma conta? Cadastrar"
-              : "Já tem uma conta? Login"}
-          </button>
+
+          <span className="">
+            Ainda não tem conta? <span className="hover:underline cursor-pointer" onClick={() => setIsSignMode(!isSignMode)}>{isSignMode ? "Cadastrar" : "Login"}</span>
+          </span>
+
         )}
       </div>
 
       <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+        {!isResendPasswordMode && !isSignMode && (
+          <div className="grid gap-2">
+            <Label htmlFor="name">Nome</Label>
+            <Input
+              id="name"
+              name="name"
+              type="text"
+              placeholder="Seu nome"
+              value={formData.name || ""}
+              onChange={handleInputChange}
+              required
+            />
+          </div>
+        )}
+
         <div className="grid gap-2">
           <Label htmlFor="email">Email</Label>
           <Input
@@ -128,21 +140,6 @@ export const LoginForm = () => {
 
         {!isResendPasswordMode && (
           <>
-            {!isSignMode && (
-              <div className="grid gap-2">
-                <Label htmlFor="name">Nome</Label>
-                <Input
-                  id="name"
-                  name="name"
-                  type="text"
-                  placeholder="Seu nome"
-                  value={formData.name || ""}
-                  onChange={handleInputChange}
-                  required
-                />
-              </div>
-            )}
-
             <div className="grid gap-2">
               <div className="flex justify-between">
                 <Label htmlFor="password">Senha</Label>
