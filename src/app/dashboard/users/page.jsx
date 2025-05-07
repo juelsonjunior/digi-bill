@@ -61,6 +61,7 @@ export default function UserPage() {
   const [openDialog, setOpenDialog] = useState(false)
   const [loading, setLoading] = useState(false)
   const [isNewUser, setIsNewUser] = useState(false)
+  const [errors, setErrors] = useState({})
 
   useEffect(() => {
     const fetchData = async () => {
@@ -74,34 +75,44 @@ export default function UserPage() {
     fetchData()
   }, [])
 
+  const validateForm = () => {
+    const newErrors = {};
+
+    if (!name.trim()) {
+      newErrors.name = "O nome é obrigatório";
+    }
+
+    if (!email.trim()) {
+      newErrors.email = "O email é obrigatório";
+    } else if (!/\S+@\S+\.\S+/.test(email)) {
+      newErrors.email = "Email inválido";
+    }
+
+    if (isNewUser && !password) {
+      newErrors.password = "A senha é obrigatória";
+    } else if (password && password.length < 6) {
+      newErrors.password = "A senha deve ter pelo menos 6 caracteres";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleSave = async (item) => {
+    if (!validateForm()) {
+      return;
+    }
+
     setLoading(true)
     try {
       if (isNewUser) {
-        // Validações antes de cadastrar
-        if (!email) {
-          toast.error("O email é obrigatório")
-          return
-        }
-        if (!password) {
-          toast.error("A senha é obrigatória")
-          return
-        }
-        if (!name) {
-          toast.error("O nome é obrigatório")
-          return
-        }
-        if (password.length < 6) {
-          toast.error("A senha deve ter pelo menos 6 caracteres")
-          return
-        }
-
         // Cadastrar novo usuário
         const newUser = await register(email, password, name, isAdmin)
         if (newUser) {
           toast.success("Usuário cadastrado com sucesso!")
           setIsNewUser(false)
           setOpenDialog(false)
+          setErrors({})
           // Recarregar lista de usuários
           const querySnapshot = await getDocs(collection(db, "users"))
           const fetchedData = querySnapshot.docs.map((doc) => ({
@@ -111,26 +122,12 @@ export default function UserPage() {
           setData(fetchedData)
         }
       } else {
-        // Validações antes de atualizar
-        if (!email) {
-          toast.error("O email é obrigatório")
-          return
-        }
-        if (!name) {
-          toast.error("O nome é obrigatório")
-          return
-        }
-
         // Atualizar usuário existente
         const ref = doc(db, "users", item.id)
         const updateData = { name, email, isAdmin }
 
         // Se houver uma nova senha, atualize-a
         if (password) {
-          if (password.length < 6) {
-            toast.error("A senha deve ter pelo menos 6 caracteres")
-            return
-          }
           try {
             await updatePassword(auth.currentUser, password)
             toast.success("Senha atualizada com sucesso!")
@@ -147,6 +144,7 @@ export default function UserPage() {
         setData(newData)
         setOpenDialog(false)
         setPassword("") // Limpa o campo de senha após salvar
+        setErrors({})
       }
     } catch (error) {
       toast.error(error.message)
@@ -161,6 +159,18 @@ export default function UserPage() {
     setEmail("")
     setPassword("")
     setIsAdmin(false)
+    setErrors({})
+    setOpenDialog(true)
+  }
+
+  const handleEdit = (user) => {
+    setEditingItem(user)
+    setName(user.name)
+    setEmail(user.email)
+    setPassword("")
+    setIsAdmin(user.isAdmin)
+    setIsNewUser(false)
+    setErrors({})
     setOpenDialog(true)
   }
 
@@ -284,13 +294,7 @@ export default function UserPage() {
           className="h-8 w-8 p-0"
           onClick={() => {
             const user = row.original
-            setEditingItem(user)
-            setName(user.name)
-            setEmail(user.email)
-            setPassword("")
-            setIsAdmin(user.isAdmin)
-            setIsNewUser(false)
-            setOpenDialog(true)
+            handleEdit(user)
           }}
         >
           <MoreHorizontal />
@@ -461,9 +465,18 @@ export default function UserPage() {
                 <Input
                   id="name"
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    if (e.target.value.trim()) {
+                      setErrors(prev => ({ ...prev, name: null }));
+                    }
+                  }}
+                  className={errors.name ? "border-red-500" : ""}
                   autoFocus
                 />
+                {errors.name && (
+                  <p className="text-sm text-red-500">{errors.name}</p>
+                )}
               </div>
               <div className="space-y-1">
                 <Label htmlFor="email">Email</Label>
@@ -471,8 +484,17 @@ export default function UserPage() {
                   id="email"
                   type="email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (e.target.value.trim()) {
+                      setErrors(prev => ({ ...prev, email: null }));
+                    }
+                  }}
+                  className={errors.email ? "border-red-500" : ""}
                 />
+                {errors.email && (
+                  <p className="text-sm text-red-500">{errors.email}</p>
+                )}
               </div>
               <div className="space-y-1">
                 <Label htmlFor="password">
@@ -482,9 +504,18 @@ export default function UserPage() {
                   id="password"
                   type="password"
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (e.target.value) {
+                      setErrors(prev => ({ ...prev, password: null }));
+                    }
+                  }}
+                  className={errors.password ? "border-red-500" : ""}
                   placeholder={isNewUser ? "Digite a senha" : "Deixe em branco para manter a senha atual"}
                 />
+                {errors.password && (
+                  <p className="text-sm text-red-500">{errors.password}</p>
+                )}
               </div>
             </CardContent>
             <CardFooter className="justify-center">

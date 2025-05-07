@@ -27,6 +27,7 @@ export default function CategoryPage() {
     const [openDialog, setOpenDialog] = useState(false);
     const [loading, setLoading] = useState(false);
     const [isNewCategory, setIsNewCategory] = useState(false);
+    const [errors, setErrors] = useState({});
 
     useEffect(() => {
         fetchCategories();
@@ -43,11 +44,15 @@ export default function CategoryPage() {
     };
 
     const handleSave = async () => {
-        if (!name) {
-            toast.error('O nome é obrigatório');
+        const newErrors = {};
+
+        if (!name.trim()) {
+            newErrors.name = "O nome é obrigatório";
+            setErrors(newErrors);
             return;
         }
 
+        setLoading(true);
         try {
             const method = editingCategory ? 'PUT' : 'POST';
             const body = editingCategory ? { id: editingCategory.id, name } : { name };
@@ -64,10 +69,13 @@ export default function CategoryPage() {
             toast.success('Categoria salva com sucesso');
             setName('');
             setEditingCategory(null);
+            setErrors({});
             fetchCategories();
             setOpenDialog(false);
         } catch (error) {
             toast.error(error.message);
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -75,6 +83,7 @@ export default function CategoryPage() {
         setName(category.name);
         setEditingCategory(category);
         setIsNewCategory(false);
+        setErrors({});
         setOpenDialog(true);
     };
 
@@ -103,6 +112,7 @@ export default function CategoryPage() {
         setIsNewCategory(true);
         setName('');
         setEditingCategory(null);
+        setErrors({});
         setOpenDialog(true);
     };
 
@@ -290,8 +300,17 @@ export default function CategoryPage() {
                             <Input
                                 id="name"
                                 value={name}
-                                onChange={(e) => setName(e.target.value)}
+                                onChange={(e) => {
+                                    setName(e.target.value);
+                                    if (e.target.value.trim()) {
+                                        setErrors(prev => ({ ...prev, name: null }));
+                                    }
+                                }}
+                                className={errors.name ? "border-red-500" : ""}
                             />
+                            {errors.name && (
+                                <p className="text-sm text-red-500">{errors.name}</p>
+                            )}
                         </div>
                     </div>
                     <div className="justify-center">
