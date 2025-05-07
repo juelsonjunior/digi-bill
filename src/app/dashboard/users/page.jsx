@@ -277,6 +277,7 @@ export default function UserPage() {
     },
     {
       id: "actions",
+      header: "Acções",
       cell: ({ row }) => (
         <Button
           variant="ghost"

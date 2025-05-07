@@ -145,6 +145,7 @@ export default function CategoryPage() {
         },
         {
             id: "actions",
+            header: "Acções",
             cell: ({ row }) => (
                 <div className="flex gap-2">
                     <Button
