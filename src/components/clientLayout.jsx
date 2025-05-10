@@ -11,19 +11,12 @@ export default function ClientLayout({ children }) {
   const routeName = usePathname();
   const { loading } = useAuthUser();
   const isLoginPage = routeName === "/login";
-  const isDashBoardPage = routeName.startsWith("/dashboard"); // Verifica se a rota começa com "/dashboard"
+  const isDashBoardPage = routeName.startsWith("/dashboard");
 
-  // Exibe apenas o componente de loading enquanto o estado do usuário está carregando
   if (loading) {
     return <Loading className="h-screen" size="lg" />;
   }
 
-  // Se for uma página do dashboard, renderiza apenas o children
-  if (isDashBoardPage) {
-    return children;
-  }
-
-  // Caso contrário, aplica o layout global
   return (
     <CartProvider>
       <ThemeProvider
@@ -32,7 +25,13 @@ export default function ClientLayout({ children }) {
         enableSystem
         disableTransitionOnChange
       >
-        {isLoginPage ? children : <Main>{children}</Main>}
+        {isLoginPage ? (
+          children
+        ) : isDashBoardPage ? (
+          children
+        ) : (
+          <Main>{children}</Main>
+        )}
         <Toaster position="top-center" richColors />
       </ThemeProvider>
     </CartProvider>
