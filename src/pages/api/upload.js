@@ -14,7 +14,10 @@ export default async function handler(req, res) {
     }
 
     try {
-        const uploadDir = path.join(process.cwd(), 'public', 'products');
+        // Determinar a pasta de destino baseada no tipo de upload
+        const uploadType = req.query.type || 'products';
+        const uploadDir = path.join(process.cwd(), 'public', uploadType);
+
         if (!fs.existsSync(uploadDir)) {
             fs.mkdirSync(uploadDir, { recursive: true });
         }
@@ -30,8 +33,6 @@ export default async function handler(req, res) {
                 console.error('Erro no parse:', err);
                 return res.status(500).json({ error: 'Erro ao processar upload' });
             }
-
-            console.log('Arquivos recebidos:', files);
 
             const file = files.file;
             if (!file || !file[0]) {
