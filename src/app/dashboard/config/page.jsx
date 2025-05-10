@@ -212,7 +212,6 @@ export default function Config() {
                 description: "Suas informações de contato foram atualizadas.",
                 duration: 3000,
             });
-            console.log("Dados salvos com sucesso!");
             
         } catch (error) {
             console.error("Erro ao atualizar contatos:", error);
