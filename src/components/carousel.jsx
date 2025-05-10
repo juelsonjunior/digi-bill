@@ -22,7 +22,13 @@ export function AutoCarousel() {
         const carouselRef = doc(db, "config", "carousel");
         const carouselSnap = await getDoc(carouselRef);
         if (carouselSnap.exists()) {
-          setSlides(carouselSnap.data().slides || []);
+          const slidesData = carouselSnap.data().slides || [];
+          // Garantir que as imagens tenham o caminho correto
+          const formattedSlides = slidesData.map(slide => ({
+            ...slide,
+            image: slide.image.startsWith('/') ? slide.image : `/carousel/${slide.image}`
+          }));
+          setSlides(formattedSlides);
         }
       } catch (error) {
         console.error("Erro ao carregar dados do carrossel:", error);
@@ -89,13 +95,19 @@ export function AutoCarousel() {
 
                 {/* Image Section */}
                 <div className="flex justify-center md:justify-end w-full h-auto md:h-[150px]">
-                  <Image
-                    src={image}
-                    alt="Headphones"
-                    width={400}
-                    height={400}
-                    className="w-auto max-w-full h-auto max-h-full object-contain drop-shadow-lg"
-                  />
+                  {image ? (
+                    <Image
+                      src={image}
+                      alt={title || "Imagem do produto"}
+                      width={400}
+                      height={400}
+                      className="w-auto max-w-full h-auto max-h-full object-contain drop-shadow-lg"
+                    />
+                  ) : (
+                    <div className="w-40 h-40 bg-gray-200 dark:bg-gray-700 rounded-lg flex items-center justify-center">
+                      <span className="text-gray-400">Sem imagem</span>
+                    </div>
+                  )}
                 </div>
               </motion.div>
             </div>
