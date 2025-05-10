@@ -1,7 +1,35 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowUpRight, ArrowDownRight } from "lucide-react";
+import { collection, getDocs } from "firebase/firestore";
+import { db } from "@/service/firebase";
+import { getVisitorStats } from "@/service/analytics";
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend,
+  Filler,
+} from 'chart.js';
+import { Line } from 'react-chartjs-2';
+
+// Registra os componentes necessários do Chart.js
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend,
+  Filler
+);
 
 function StatisticCard(props) {
   const { title, value, trend, percentage, description } = props;
@@ -15,8 +43,8 @@ function StatisticCard(props) {
         <div className="flex items-center text-xs text-muted-foreground">
           {trend === "up" && <ArrowUpRight className="mr-1 h-3 w-3 text-green-500" />}
           {trend === "down" && <ArrowDownRight className="mr-1 h-3 w-3 text-red-500" />}
-          {trend === "steady" && <div className="mr-1 h-3 w-3" />} {/* Placeholder for steady */}
-          <span>{trend === "up" ? "Trending up" : trend === "down" ? "Down" : "Steady"} this month</span>
+          {trend === "steady" && <div className="mr-1 h-3 w-3" />}
+          <span>{trend === "up" ? "Aumentando" : trend === "down" ? "Diminuindo" : "Estável"} este mês</span>
         </div>
         <div className="text-right text-xs text-muted-foreground">
           {trend === "up" && <span className="text-green-500">+</span>}
@@ -30,7 +58,7 @@ function StatisticCard(props) {
 }
 
 function StatisticsOverview(props) {
-  const { clientes, pedidos, produtos, crescimento } = props;
+  const { clientes, pedidos, produtos, visitantes } = props;
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
       <StatisticCard
@@ -55,40 +83,72 @@ function StatisticsOverview(props) {
         description={produtos.description}
       />
       <StatisticCard
-        title="Crescimento"
-        value={crescimento.value}
-        trend={crescimento.trend}
-        percentage={crescimento.percentage}
-        description={crescimento.description}
+        title="Visitantes"
+        value={visitantes.value}
+        trend={visitantes.trend}
+        percentage={visitantes.percentage}
+        description={visitantes.description}
       />
     </div>
   );
 }
 
-// Basic placeholder for the chart - you'll need a charting library like Chart.js
-function VisitorsChartPlaceholder(props) {
-  const { data } = props;
+function VisitorsChart({ data }) {
+  const chartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        display: false,
+      },
+      tooltip: {
+        mode: 'index',
+        intersect: false,
+      },
+    },
+    scales: {
+      y: {
+        beginAtZero: true,
+        grid: {
+          color: 'rgba(0, 0, 0, 0.1)',
+        },
+      },
+      x: {
+        grid: {
+          display: false,
+        },
+      },
+    },
+    interaction: {
+      mode: 'nearest',
+      axis: 'x',
+      intersect: false
+    },
+  };
+
+  const chartData = {
+    labels: data.labels,
+    datasets: [
+      {
+        label: 'Visitantes',
+        data: data.datasets[0].data,
+        borderColor: 'rgb(14, 165, 233)',
+        backgroundColor: 'rgba(14, 165, 233, 0.1)',
+        fill: true,
+        tension: 0.4,
+      },
+    ],
+  };
+
   return (
     <Card className="mt-4">
       <CardHeader>
         <CardTitle className="text-sm font-medium">Total de Visitantes</CardTitle>
-        <p className="text-xs text-muted-foreground">Total nos últimos 3 meses</p>
+        <p className="text-xs text-muted-foreground">Total nos últimos 30 dias</p>
       </CardHeader>
-      <CardContent className="h-40 flex items-center justify-center text-muted-foreground italic">
-        {data ? (
-          // Replace this with your actual chart component (e.g., using Chart.js)
-          <div style={{ width: '100%', height: '100%', border: '1px solid #ccc', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            Gráfico de Visitantes (Implemente com sua biblioteca de gráficos)
-          </div>
-        ) : (
-          "Nenhum dado de visitante disponível."
-        )}
+      <CardContent className="h-[300px]">
+        <Line options={chartOptions} data={chartData} />
       </CardContent>
-      <div className="flex justify-end space-x-2 p-4">
-        <button className="rounded-md border px-2 py-1 text-xs text-muted-foreground">Últimos 3 meses</button>
-        <button className="rounded-md border px-2 py-1 text-xs text-muted-foreground">Últimos 30 dias</button>
-        <button className="rounded-md border px-2 py-1 text-xs text-muted-foreground">Últimos 7 dias</button>
-      </div>
     </Card>
   );
 }
@@ -98,7 +158,7 @@ export function DashboardStatistics(props) {
     clientesData,
     pedidosData,
     produtosData,
-    crescimentoData,
+    visitantesData,
     visitorsChartData,
   } = props;
   return (
@@ -107,54 +167,132 @@ export function DashboardStatistics(props) {
         clientes={clientesData}
         pedidos={pedidosData}
         produtos={produtosData}
-        crescimento={crescimentoData}
+        visitantes={visitantesData}
       />
-      {visitorsChartData && <VisitorsChartPlaceholder data={visitorsChartData} />}
+      {visitorsChartData && <VisitorsChart data={visitorsChartData} />}
     </div>
   );
 }
 
-// Exemplo de como usar o componente em outra parte do seu código:
 function MyDashboard() {
-  const dashboardData = {
+  const [dashboardData, setDashboardData] = useState({
     clientesData: {
-      value: "1,500",
-      percentage: "+15%",
-      trend: "up",
-      description: "Novos clientes este mês",
+      value: "0",
+      percentage: "0%",
+      trend: "steady",
+      description: "Total de clientes cadastrados",
     },
     pedidosData: {
-      value: "2,800",
-      percentage: "+5%",
-      trend: "up",
-      description: "Pedidos totais este mês",
+      value: "0",
+      percentage: "0%",
+      trend: "steady",
+      description: "Total de pedidos realizados",
     },
     produtosData: {
-      value: "500",
-      percentage: "-2%",
-      trend: "down",
+      value: "0",
+      percentage: "0%",
+      trend: "steady",
       description: "Produtos ativos no catálogo",
     },
-    crescimentoData: {
-      value: "7.2%",
-      percentage: "+1.1%",
-      trend: "up",
-      description: "Taxa de crescimento mensal",
+    visitantesData: {
+      value: "0",
+      percentage: "0%",
+      trend: "steady",
+      description: "Visitantes do site",
     },
-    visitorsChartData: {
-      labels: ["Abr 1", "Abr 5", "Abr 10", "Abr 15", "Abr 20", "Abr 25", "Abr 30"],
-      datasets: [
-        {
-          label: "Visitantes",
-          data: [200, 250, 220, 300, 320, 280, 350],
-          backgroundColor: "rgba(14, 165, 233, 0.6)", // Tailwind's sky-500 with opacity
-          borderColor: "rgba(14, 165, 233, 1)",
-          borderWidth: 2,
-          fill: true,
-        },
-      ],
-    },
-  };
+    visitorsChartData: null,
+  });
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        // Buscar usuários
+        const usersSnapshot = await getDocs(collection(db, "users"));
+        const totalUsers = usersSnapshot.size;
+
+        // Buscar produtos
+        const productsSnapshot = await getDocs(collection(db, "products"));
+        const totalProducts = productsSnapshot.size;
+
+        // Buscar estatísticas de visitantes
+        const visitorStats = await getVisitorStats();
+        const totalVisits = visitorStats.totalVisits || 0;
+
+        // Preparar dados do gráfico
+        const last30Days = Array.from({ length: 30 }, (_, i) => {
+          const date = new Date();
+          date.setDate(date.getDate() - i);
+          return date.toISOString().split('T')[0];
+        }).reverse();
+
+        const dailyVisits = visitorStats.dailyVisits || {};
+        const chartData = {
+          labels: last30Days.map(date => {
+            const d = new Date(date);
+            return `${d.getDate()}/${d.getMonth() + 1}`;
+          }),
+          datasets: [
+            {
+              label: "Visitantes",
+              data: last30Days.map(date => dailyVisits[date] || 0),
+              backgroundColor: "rgba(14, 165, 233, 0.6)",
+              borderColor: "rgba(14, 165, 233, 1)",
+              borderWidth: 2,
+              fill: true,
+            },
+          ],
+        };
+
+        // Calcular tendências
+        const calculateTrend = (current, previous) => {
+          if (!previous) return "steady";
+          const diff = ((current - previous) / previous) * 100;
+          if (diff > 5) return "up";
+          if (diff < -5) return "down";
+          return "steady";
+        };
+
+        // Calcular porcentagem de mudança
+        const calculatePercentage = (current, previous) => {
+          if (!previous) return "0%";
+          const diff = ((current - previous) / previous) * 100;
+          return `${diff > 0 ? "+" : ""}${diff.toFixed(1)}%`;
+        };
+
+        setDashboardData({
+          clientesData: {
+            value: totalUsers.toString(),
+            percentage: "0%",
+            trend: "steady",
+            description: "Total de clientes cadastrados",
+          },
+          pedidosData: {
+            value: "0",
+            percentage: "0%",
+            trend: "steady",
+            description: "Total de pedidos realizados",
+          },
+          produtosData: {
+            value: totalProducts.toString(),
+            percentage: "0%",
+            trend: "steady",
+            description: "Produtos ativos no catálogo",
+          },
+          visitantesData: {
+            value: totalVisits.toString(),
+            percentage: "0%",
+            trend: "steady",
+            description: "Visitantes do site",
+          },
+          visitorsChartData: chartData,
+        });
+      } catch (error) {
+        console.error("Erro ao buscar dados do dashboard:", error);
+      }
+    };
+
+    fetchData();
+  }, []);
 
   return (
     <div className="p-4">
