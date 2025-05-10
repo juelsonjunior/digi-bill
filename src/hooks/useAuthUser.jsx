@@ -69,5 +69,9 @@ export const useAuthUser = () => {
     return () => unsubscribeAuth();
   }, [pathname]);
 
-  return { user, loading };
+  const updateUser = (newUserData) => {
+    setUser(newUserData);
+  };
+
+  return { user, loading, updateUser };
 };
