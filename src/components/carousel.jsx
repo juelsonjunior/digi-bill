@@ -6,33 +6,31 @@ import { Button } from "@/components/ui/button";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
 import Image from "next/image";
-
-const slides = [
-  {
-    title: "Experimente o som puro – seus fones de ouvido perfeitos estão esperando por você!",
-    subtitle: "Oferta por tempo limitado 30% de desconto",
-    button: "Compra já",
-    image: "https://i.imgur.com/exemplo.png",
-  },
-  {
-    title: "Descubra o futuro do áudio – cristalino e poderoso!",
-    subtitle: "Exclusive Offer for Music Lovers",
-    button: "Compra já",
-    image: "/headphone2.png",
-  },
-  {
-    title: "Oferta exclusiva para amantes da músicaSinta a batida – mergulhe no som!",
-    subtitle: "Qualidade de som de primeira qualidade garantida",
-    button: "Explorar",
-    image: "/headphone3.png",
-  },
-];
+import { db } from "@/service/firebase";
+import { doc, getDoc } from "firebase/firestore";
 
 export function AutoCarousel() {
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true }, [
     Autoplay({ delay: 3000, stopOnInteraction: false }),
   ]);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [slides, setSlides] = useState([]);
+
+  useEffect(() => {
+    const loadCarouselData = async () => {
+      try {
+        const carouselRef = doc(db, "config", "carousel");
+        const carouselSnap = await getDoc(carouselRef);
+        if (carouselSnap.exists()) {
+          setSlides(carouselSnap.data().slides || []);
+        }
+      } catch (error) {
+        console.error("Erro ao carregar dados do carrossel:", error);
+      }
+    };
+
+    loadCarouselData();
+  }, []);
 
   // Atualiza o índice do carrossel quando ele muda
   const onSelect = useCallback(() => {
@@ -47,12 +45,16 @@ export function AutoCarousel() {
     onSelect(); // Garante que o índice está correto ao montar
   }, [emblaApi, onSelect]);
 
+  if (slides.length === 0) {
+    return null;
+  }
+
   return (
     <div className="w-full max-w-6xl mx-auto">
       {/* Container do carrossel */}
       <div
         className="relative rounded-lg bg-gray-100 dark:bg-gray-900 overflow-hidden py-8 px-5"
-        ref={emblaRef} // Conectando ao embla
+        ref={emblaRef}
       >
         <div className="flex">
           {slides.map(({ title, subtitle, button, image }, index) => (
@@ -107,9 +109,8 @@ export function AutoCarousel() {
           <motion.button
             key={index}
             onClick={() => emblaApi?.scrollTo(index)}
-            className={`h-2 w-2 rounded-full transition-all duration-300 cursor-pointer ${
-              activeIndex === index ? "bg-orange-500 w-3" : "bg-gray-300"
-            }`}
+            className={`h-2 w-2 rounded-full transition-all duration-300 cursor-pointer ${activeIndex === index ? "bg-orange-500 w-3" : "bg-gray-300"
+              }`}
             whileHover={{ scale: 1.2 }}
           />
         ))}
