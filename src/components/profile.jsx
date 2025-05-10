@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { IconSquareRoundedXFilled } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 import { auth, db } from "@/service/firebase";
-import { doc, updateDoc, getDoc } from "firebase/firestore";
+import { doc, updateDoc, getDoc, serverTimestamp } from "firebase/firestore";
 import {
   reauthenticateWithCredential,
   EmailAuthProvider,
@@ -129,7 +129,11 @@ export function ProfileUser({ onClose }) {
 
         // Atualizar os dados no Firestore
         const userRef = doc(db, "users", currentUser.uid);
-        await updateDoc(userRef, { name, email });
+        await updateDoc(userRef, {
+          name,
+          email,
+          updatedAt: serverTimestamp()
+        });
 
         // Atualizar o estado global do usuário
         const updatedUser = { ...user, name, email };
