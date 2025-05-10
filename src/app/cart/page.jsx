@@ -9,6 +9,7 @@ import {
   IconArrowNarrowLeft,
   IconArrowNarrowRight,
 } from "@tabler/icons-react";
+import { formatPrice } from "@/utils/productFormatters";
 
 export default function Cart() {
   const { productList, delProductCart, upQuantityProduct, calcProductCart } =
@@ -52,7 +53,7 @@ export default function Cart() {
           </div>
 
           {/* Preço */}
-          <p className="text-center">{product.price || 0}Kz</p>
+          <p className="text-center">{formatPrice(product.price || 0)}</p>
 
           {/* Quantidade */}
           <div className="flex justify-center items-center">
@@ -73,7 +74,7 @@ export default function Cart() {
           </div>
 
           {/* Subtotal */}
-          <p className="text-center">{product.subtotal || 0}Kz</p>
+          <p className="text-center">{formatPrice(product.subtotal || 0)}Kz</p>
         </div>
       );
     });
@@ -114,7 +115,7 @@ export default function Cart() {
               <div className="border-t pt-4">
                 <div className="flex justify-between">
                   <p>Preço</p>
-                  <p>{totalPrice}Kz</p>
+                  <p>{formatPrice(totalPrice)}</p>
                 </div>
                 <div className="flex justify-between">
                   <p>Taxa de envio</p>
@@ -123,7 +124,7 @@ export default function Cart() {
               </div>
               <div className="flex justify-between font-bold text-lg mt-4">
                 <p>Total</p>
-                <p>{totalPrice}Kz</p>
+                <p>{formatPrice(totalPrice)}</p>
               </div>
               <button className="w-full bg-orange-500 text-white py-3 rounded-lg mt-4 cursor-pointer">
                 Finalizar compra
