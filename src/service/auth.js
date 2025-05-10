@@ -99,7 +99,7 @@ export const loginWithGoogle = async () => {
   }
 };
 
-export const register = async (email, password, name, isAdmin) => {
+export const register = async (email, password, name, isAdmin = false) => {
   try {
     validateEmail(email);
     validatePassword(password);
@@ -112,7 +112,7 @@ export const register = async (email, password, name, isAdmin) => {
       uid: user.uid,
       email: user.email,
       name,
-      isAdmin,
+      isAdmin: Boolean(isAdmin),
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp()
     };
