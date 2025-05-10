@@ -76,6 +76,7 @@ export default function ProductsPage() {
     const [category, setCategory] = useState("")
     const [categories, setCategories] = useState([])
     const [errors, setErrors] = useState({})
+    const [avaliation, setAvaliation] = useState("")
     let imageName = ""
 
     useEffect(() => {
@@ -156,6 +157,12 @@ export default function ProductsPage() {
             newErrors.price = "O preço deve ser maior que zero"
         }
 
+        if (!avaliation) {
+            newErrors.avaliation = "A avaliação é obrigatória"
+        } else if (isNaN(avaliation) || parseFloat(avaliation) < 1 || parseFloat(avaliation) > 5) {
+            newErrors.avaliation = "A avaliação deve ser entre 1 e 5"
+        }
+
         if (isNewProduct && !image) {
             newErrors.image = "A imagem é obrigatória"
         }
@@ -192,6 +199,7 @@ export default function ProductsPage() {
                         title,
                         description,
                         price: parseFloat(price),
+                        avaliation: parseFloat(avaliation),
                         imageName,
                         createdAt: new Date(),
                         updatedAt: new Date(),
@@ -218,6 +226,7 @@ export default function ProductsPage() {
                     title,
                     description,
                     price: parseFloat(price),
+                    avaliation: parseFloat(avaliation),
                     updatedAt: new Date(),
                     category: category,
                 }
@@ -277,6 +286,7 @@ export default function ProductsPage() {
         setImage(null)
         setImagePreview("")
         setCategory("")
+        setAvaliation("")
         setEditingItem(null)
         setErrors({})
     }
@@ -293,6 +303,7 @@ export default function ProductsPage() {
         setTitle(product.title || "")
         setDescription(product.description || "")
         setPrice(product.price ? product.price.toString() : "")
+        setAvaliation(product.avaliation ? product.avaliation.toString() : "")
         setImagePreview(product.imageName ? `/products/${product.imageName}` : "")
         setIsNewProduct(false)
         setOpenDialog(true)
@@ -375,9 +386,24 @@ export default function ProductsPage() {
                 // Garantir que o preço seja um número
                 const priceNumber = typeof price === 'string' ? parseFloat(price) : price
 
-                const formattedPrice = new Intl.NumberFormat('pt-AO', { style: 'currency', currency: 'AOA' }).format(priceNumber)
-
-                return <div>{formattedPrice}</div>
+                return <div>{formatPrice(priceNumber)}</div>
+            },
+        },
+        {
+            accessorKey: "avaliation",
+            header: ({ column }) => (
+                <Button
+                    variant="ghost"
+                    onClick={() =>
+                        column.toggleSorting(column.getIsSorted() === "asc")
+                    }
+                >
+                    Avaliação <ArrowUpDown className="ml-2 h-4 w-4" />
+                </Button>
+            ),
+            cell: ({ row }) => {
+                const avaliation = row.getValue("avaliation")
+                return <div>{avaliation}</div>
             },
         },
         {
@@ -584,6 +610,22 @@ export default function ProductsPage() {
                                 />
                                 {errors.price && (
                                     <p className="text-sm text-red-500">{errors.price}</p>
+                                )}
+                            </div>
+                            <div className="space-y-1">
+                                <Label htmlFor="avaliation">Avaliação</Label>
+                                <Input
+                                    id="avaliation"
+                                    type="number"
+                                    min="1"
+                                    max="5"
+                                    step="1"
+                                    value={avaliation}
+                                    onChange={(e) => setAvaliation(e.target.value)}
+                                    className={errors.avaliation ? "border-red-500" : ""}
+                                />
+                                {errors.avaliation && (
+                                    <p className="text-sm text-red-500">{errors.avaliation}</p>
                                 )}
                             </div>
                             <div className="space-y-1">
