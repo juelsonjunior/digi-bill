@@ -88,7 +88,6 @@ export const loginWithGoogle = async () => {
       await setDoc(userRef, {
         email: user.email,
         name: user.displayName || "Usuário",
-        photoURL: user.photoURL || null,
         isAdmin: false,
         createdAt: new Date(),
       });

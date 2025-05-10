@@ -71,7 +71,7 @@ export function DropDownUser() {
           <DropdownMenuTrigger asChild>
             <Avatar className="cursor-pointer">
               <AvatarImage
-                src={user?.photoURL ?? "https://github.com/shadcn.png"}
+                src="https://github.com/shadcn.png"
               />
               <AvatarFallback></AvatarFallback>
             </Avatar>
@@ -80,7 +80,7 @@ export function DropDownUser() {
             <DropdownMenuLabel className="flex items-center gap-3">
               <Avatar className="cursor-pointer">
                 <AvatarImage
-                  src={user?.photoURL ?? "https://github.com/shadcn.png"}
+                  src="https://github.com/shadcn.png"
                 />
                 <AvatarFallback></AvatarFallback>
               </Avatar>

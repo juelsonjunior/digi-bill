@@ -110,7 +110,7 @@ export default function Layout({ children }) {
           <div className="flex flex-col gap-2 p-2">
             <div className="flex items-center gap-2">
               <img
-                src={user?.photoURL || "https://github.com/shadcn.png"}
+                src="https://github.com/shadcn.png"
                 alt="User Avatar"
                 className="w-10 h-10 rounded-full"
               />
