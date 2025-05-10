@@ -4,7 +4,7 @@ import { CartContext } from "@/context/cart";
 import { useAuthUser } from "@/hooks/useAuthUser";
 import { useProducById } from "@/hooks/useProductById";
 import { formatTitleProduct, formatPrice } from "@/utils/productFormatters";
-import { IconStarFilled } from "@tabler/icons-react";
+import { StarRating } from "@/components/ui/star-rating";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useContext, useState, useEffect } from "react";
@@ -12,14 +12,47 @@ import { toast } from "sonner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ImageIcon } from "lucide-react";
 import axios from 'axios';
+import { doc, updateDoc } from "firebase/firestore";
+import { db } from "@/service/firebase";
 
 export function DetailsProduct({ product }) {
-  const [baseStarAvaliation] = useState(5);
   const [categoryName, setCategoryName] = useState("");
+  const [localProduct, setLocalProduct] = useState(product);
   const { productData } = useProducById({ idProduct: product?.id });
   const { addProductCart } = useContext(CartContext);
   const { user } = useAuthUser();
   const router = useRouter();
+
+  useEffect(() => {
+    if (product) {
+      setLocalProduct(product);
+    }
+  }, [product]);
+
+  const handleRatingChange = async (newRating) => {
+    if (!user) {
+      toast.error("Faça login para avaliar o produto");
+      return;
+    }
+
+    try {
+      const productRef = doc(db, "products", product.id);
+      await updateDoc(productRef, {
+        avaliation: newRating
+      });
+
+      // Atualiza o estado local
+      setLocalProduct(prev => ({
+        ...prev,
+        avaliation: newRating
+      }));
+
+      toast.success("Avaliação registrada com sucesso!");
+    } catch (error) {
+      console.error("Erro ao atualizar avaliação:", error);
+      toast.error("Erro ao registrar avaliação");
+    }
+  };
 
   useEffect(() => {
     const fetchCategoryName = async () => {
@@ -70,10 +103,10 @@ export function DetailsProduct({ product }) {
   return (
     <div className="flex flex-col md:flex-row gap-8">
       <div className="flex flex-col items-center md:w-1/3 gap-3 justify-center">
-        {product.imageName ? (
+        {localProduct.imageName ? (
           <Image
-            src={`/products/${product.imageName}`}
-            alt={product.title}
+            src={`/products/${localProduct.imageName}`}
+            alt={localProduct.title}
             width={100}
             height={100}
             className="w-full h-full object-cover"
@@ -85,47 +118,32 @@ export function DetailsProduct({ product }) {
 
       <div className="flex flex-col md:w-2/3 gap-4">
         <h3 className="text-2xl font-bold text-gray-800 dark:text-white">
-          {formatTitleProduct(product.title)}
+          {formatTitleProduct(localProduct.title)}
         </h3>
 
         {/* Avaliação */}
         <div className="flex gap-2 mt-2">
           <span className="text-sm text-gray-700 dark:text-gray-300">
-            {product.avaliation < 5
-              ? `${product.avaliation}.5`
-              : `${product.avaliation}.0`}
+            {localProduct.avaliation < 5
+              ? `${localProduct.avaliation}.5`
+              : `${localProduct.avaliation}.0`}
           </span>
-          <div className="relative flex items-center">
-            <div className="absolute z-10 flex">
-              {[...Array(Math.min(product.avaliation, 5))].map((_, index) => (
-                <IconStarFilled
-                  key={index}
-                  size={15}
-                  className="text-yellow-500"
-                />
-              ))}
-            </div>
-            <div className="absolute flex">
-              {[...Array(baseStarAvaliation)].map((_, index) => (
-                <IconStarFilled
-                  key={index}
-                  size={15}
-                  className="text-yellow-200"
-                />
-              ))}
-            </div>
-          </div>
+          <StarRating
+            initialRating={localProduct.avaliation}
+            onRatingChange={handleRatingChange}
+            interactive={true}
+          />
         </div>
 
         {/* Descrição */}
         <p className="text-gray-600 dark:text-gray-300 text-justify">
-          {product.description}
+          {localProduct.description}
         </p>
 
         {/* Preços */}
         <div className="flex items-baseline gap-4">
           <span className="text-2xl font-bold text-gray-800 dark:text-white">
-            {formatPrice(product.price)}
+            {formatPrice(localProduct.price)}
           </span>
         </div>
         <div className="flex items-baseline gap-4">
