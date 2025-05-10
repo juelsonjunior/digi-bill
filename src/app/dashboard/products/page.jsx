@@ -60,6 +60,7 @@ import {
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import Image from "next/image"
+import { formatPrice } from "@/utils/productFormatters"
 
 export default function ProductsPage() {
     const { user } = useAuthUser()
