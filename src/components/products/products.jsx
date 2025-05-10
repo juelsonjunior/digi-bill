@@ -3,7 +3,7 @@ import { IconStarFilled } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useState } from "react";
-import { formatTitleProduct } from "@/utils/formatTitleProducts";
+import { formatPrice, formatTitleProduct } from "@/utils/productFormatters";
 import { shortDescription } from "@/utils/shortDescription";
 import Image from "next/image";
 import { ImageIcon } from "lucide-react";
@@ -14,14 +14,14 @@ export function Products({ product }) {
   return (
     <div className="w-full max-w-[300px] rounded-lg flex flex-col">
       {/* Imagem */}
-      <div className="bg-gray-100 dark:bg-gray-900 h-40 w-full rounded-lg flex items-center justify-center">
+      <div className=" h-40 w-full rounded-lg flex items-center justify-center">
         {product.imageName ? (
           <Image
             src={`/products/${product.imageName}`}
             alt={product.title}
             width={100}
             height={100}
-            className="w-full h-full object-cover"
+            className="w-36 h-36 object-cover drop-shadow-lg"
           />
         ) : (
           <ImageIcon className="h-16 w-16 text-muted-foreground" />
@@ -47,7 +47,7 @@ export function Products({ product }) {
             </span>
             <div className="relative  flex items-center justify-between">
               <div className="absolute z-10 flex">
-                {[...Array(Math.min(product.avaliation, 5))].map((_, index) => (
+                {[...Array(Math.max(0, Math.min(Number(product.avaliation) || 0, 5)))].map((_, index) => (
                   <IconStarFilled
                     key={index}
                     size={15}
@@ -56,7 +56,7 @@ export function Products({ product }) {
                 ))}
               </div>
               <div className="absolute flex">
-                {[...Array(baseStarAvaliation)].map((_, index) => (
+                {[...Array(Math.max(0, Math.min(Number(baseStarAvaliation) || 0, 5)))].map((_, index) => (
                   <IconStarFilled
                     key={index}
                     size={15}
@@ -72,7 +72,7 @@ export function Products({ product }) {
       {/* Preço e Botão */}
       <div className="flex justify-between items-center mt-3">
         <p className="font-bold text-lg text-gray-900 dark:text-white">
-          {product.price}Kz
+          {formatPrice(product.price)}
         </p>
         <Link href={`/product/${product.id}`}>
           <Button
