@@ -17,7 +17,7 @@ import { db } from "@/service/firebase";
 
 export function DetailsProduct({ product }) {
   const [categoryName, setCategoryName] = useState("");
-  const [localProduct, setLocalProduct] = useState(product);
+  const [localProduct, setLocalProduct] = useState(null);
   const { productData } = useProducById({ idProduct: product?.id });
   const { addProductCart } = useContext(CartContext);
   const { user } = useAuthUser();
@@ -35,8 +35,10 @@ export function DetailsProduct({ product }) {
       return;
     }
 
+    if (!localProduct) return;
+
     try {
-      const productRef = doc(db, "products", product.id);
+      const productRef = doc(db, "products", localProduct.id);
       await updateDoc(productRef, {
         avaliation: newRating
       });
@@ -58,7 +60,7 @@ export function DetailsProduct({ product }) {
     const fetchCategoryName = async () => {
       try {
         const response = await axios.get('/api/categories');
-        const category = response.data.find(cat => cat.id === product?.category);
+        const category = response.data.find(cat => cat.id === localProduct?.category);
         setCategoryName(category ? category.name : "Categoria não encontrada");
       } catch (error) {
         console.error("Erro ao buscar categoria:", error);
@@ -66,10 +68,10 @@ export function DetailsProduct({ product }) {
       }
     };
 
-    if (product?.category) {
+    if (localProduct?.category) {
       fetchCategoryName();
     }
-  }, [product?.category]);
+  }, [localProduct?.category]);
 
   const addCart = (typeButton) => {
     if (!productData) return toast.error("Erro ao inserir produto no carrinho");
@@ -79,7 +81,7 @@ export function DetailsProduct({ product }) {
     if (typeButton === "buyNow") router.push("/cart");
   };
 
-  if (!product) {
+  if (!localProduct) {
     return (
       <div className="flex flex-col md:flex-row gap-8">
         <div className="flex flex-col items-center md:w-1/3 gap-3">
