@@ -3,21 +3,40 @@ import { Button } from "@/components/ui/button";
 import { CartContext } from "@/context/cart";
 import { useAuthUser } from "@/hooks/useAuthUser";
 import { useProducById } from "@/hooks/useProductById";
-import { formatTitleProduct } from "@/utils/formatTitleProducts";
+import { formatTitleProduct, formatPrice } from "@/utils/productFormatters";
 import { IconStarFilled } from "@tabler/icons-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useContext, useState } from "react";
+import { useContext, useState, useEffect } from "react";
 import { toast } from "sonner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ImageIcon } from "lucide-react";
+import axios from 'axios';
 
 export function DetailsProduct({ product }) {
   const [baseStarAvaliation] = useState(5);
+  const [categoryName, setCategoryName] = useState("");
   const { productData } = useProducById({ idProduct: product?.id });
   const { addProductCart } = useContext(CartContext);
   const { user } = useAuthUser();
   const router = useRouter();
+
+  useEffect(() => {
+    const fetchCategoryName = async () => {
+      try {
+        const response = await axios.get('/api/categories');
+        const category = response.data.find(cat => cat.id === product?.category);
+        setCategoryName(category ? category.name : "Categoria não encontrada");
+      } catch (error) {
+        console.error("Erro ao buscar categoria:", error);
+        setCategoryName("Erro ao carregar categoria");
+      }
+    };
+
+    if (product?.category) {
+      fetchCategoryName();
+    }
+  }, [product?.category]);
 
   const addCart = (typeButton) => {
     if (!productData) return toast.error("Erro ao inserir produto no carrinho");
@@ -106,12 +125,12 @@ export function DetailsProduct({ product }) {
         {/* Preços */}
         <div className="flex items-baseline gap-4">
           <span className="text-2xl font-bold text-gray-800 dark:text-white">
-            {product.price}kz
+            {formatPrice(product.price)}
           </span>
         </div>
         <div className="flex items-baseline gap-4">
           <span className="text-sm text-gray-800 dark:text-white">
-            Categoria: {product.category}
+            Categoria: {categoryName}
           </span>
         </div>
 
