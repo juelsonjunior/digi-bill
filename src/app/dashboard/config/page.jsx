@@ -9,6 +9,8 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import Image from "next/image";
+import axios from 'axios';
 
 export default function Config() {
     const [contactData, setContactData] = useState({
@@ -28,19 +30,19 @@ export default function Config() {
             title: "Experimente o som puro – seus fones de ouvido perfeitos estão esperando por você!",
             subtitle: "Oferta por tempo limitado 30% de desconto",
             button: "Compra já",
-            image: "https://i.imgur.com/exemplo.png",
+            image: "",
         },
         {
             title: "Descubra o futuro do áudio – cristalino e poderoso!",
             subtitle: "Exclusive Offer for Music Lovers",
             button: "Compra já",
-            image: "/headphone2.png",
+            image: "",
         },
         {
             title: "Oferta exclusiva para amantes da músicaSinta a batida – mergulhe no som!",
             subtitle: "Qualidade de som de primeira qualidade garantida",
             button: "Explorar",
-            image: "/headphone3.png",
+            image: "",
         },
     ]);
     const [loading, setLoading] = useState(false);
@@ -126,17 +128,13 @@ export default function Config() {
                 slideErrors.button = "O texto do botão é obrigatório";
                 isValid = false;
             }
-            if (!slide.image) {
-                slideErrors.image = "A URL da imagem é obrigatória";
-                isValid = false;
-            }
             if (Object.keys(slideErrors).length > 0) {
                 newErrors[index] = slideErrors;
             }
         });
 
         if (!isValid) {
-            toast.error("Por favor, preencha todos os campos do carrossel");
+            toast.error("Por favor, preencha todos os campos obrigatórios do carrossel");
         }
 
         return isValid;
@@ -212,7 +210,7 @@ export default function Config() {
                 description: "Suas informações de contato foram atualizadas.",
                 duration: 3000,
             });
-            
+
         } catch (error) {
             console.error("Erro ao atualizar contatos:", error);
             toast.error("Erro ao atualizar dados de contato", {
@@ -258,6 +256,69 @@ export default function Config() {
             [field]: value,
         };
         setCarouselData(newCarouselData);
+    };
+
+    const handleImageUpload = async (file, index) => {
+        if (!file) return;
+
+        try {
+            setLoading(true);
+            toast.loading("Enviando imagem...", { id: "upload" });
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            const response = await axios.post('/api/upload?type=carousel', formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                },
+            });
+
+            if (response.data.fileName) {
+                const newCarouselData = [...carouselData];
+                newCarouselData[index] = {
+                    ...newCarouselData[index],
+                    image: response.data.fileName,
+                };
+                setCarouselData(newCarouselData);
+                toast.success("Imagem enviada com sucesso!", { id: "upload" });
+            } else {
+                throw new Error('Nome do arquivo não recebido');
+            }
+        } catch (error) {
+            console.error("Erro ao fazer upload da imagem:", error);
+            toast.error("Erro ao fazer upload da imagem", { id: "upload" });
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleRemoveImage = async (index) => {
+        try {
+            setLoading(true);
+            const newCarouselData = [...carouselData];
+            newCarouselData[index] = {
+                ...newCarouselData[index],
+                image: "",
+            };
+            setCarouselData(newCarouselData);
+
+            // Atualizar no banco de dados
+            const carouselRef = doc(db, "config", "carousel");
+            await setDoc(carouselRef, {
+                slides: newCarouselData,
+                updatedAt: serverTimestamp(),
+            });
+
+            toast.success("Imagem removida com sucesso!");
+        } catch (error) {
+            console.error("Erro ao remover imagem:", error);
+            toast.error("Erro ao remover imagem");
+            // Reverter a mudança no estado se houver erro
+            setCarouselData(carouselData);
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -385,15 +446,44 @@ export default function Config() {
                                     </div>
 
                                     <div className="space-y-2">
-                                        <Label htmlFor={`image-${index}`}>URL da Imagem</Label>
-                                        <Input
-                                            id={`image-${index}`}
-                                            value={slide.image}
-                                            onChange={(e) =>
-                                                handleCarouselChange(index, "image", e.target.value)
-                                            }
-                                            placeholder="Digite a URL da imagem"
-                                        />
+                                        <Label htmlFor={`image-${index}`}>Imagem do Slide (opcional)</Label>
+                                        <div className="flex flex-col gap-4">
+                                            {slide.image && (
+                                                <div className="relative w-full h-48">
+                                                    <Image
+                                                        src={`/carousel/${slide.image}`}
+                                                        alt={`Slide ${index + 1}`}
+                                                        fill
+                                                        className="object-cover rounded-lg"
+                                                    />
+                                                    <Button
+                                                        variant="destructive"
+                                                        size="sm"
+                                                        className="absolute top-2 right-2"
+                                                        onClick={() => handleRemoveImage(index)}
+                                                        disabled={loading}
+                                                    >
+                                                        {loading ? "Removendo..." : "Remover"}
+                                                    </Button>
+                                                </div>
+                                            )}
+                                            <div className="flex items-center gap-2">
+                                                <Input
+                                                    id={`image-${index}`}
+                                                    type="file"
+                                                    accept="image/*"
+                                                    onChange={(e) => {
+                                                        if (e.target.files?.[0]) {
+                                                            handleImageUpload(e.target.files[0], index);
+                                                        }
+                                                        // Resetar o input após o upload
+                                                        e.target.value = "";
+                                                    }}
+                                                    className="cursor-pointer"
+                                                />
+                                                {loading && <span className="text-sm text-muted-foreground">Enviando...</span>}
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             ))}
