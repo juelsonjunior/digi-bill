@@ -68,73 +68,76 @@ export default function Layout({ children }) {
   }
 
   return (
-    <SidebarProvider>
-      <Sidebar>
-        <SidebarContent>
-          <SidebarGroup>
-            <SidebarGroupLabel>Painel administrativo</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton asChild>
-                    <Link href="/dashboard">
-                      <Home />
-                      <span>Home</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-
-          {/* Plataforma */}
-          <SidebarGroup>
-            <SidebarGroupLabel>Platform</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {items.map((item) => (
-                  <SidebarMenuItem key={item.title}>
+    <div className="min-h-screen">
+      <SidebarProvider>
+        <Sidebar>
+          <SidebarContent>
+            <SidebarGroup>
+              <SidebarGroupLabel>Painel administrativo</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
                     <SidebarMenuButton asChild>
-                      <Link href={item.url}>
-                        <item.icon />
-                        <span>{item.title}</span>
+                      <Link href="/dashboard">
+                        <Home />
+                        <span>Home</span>
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        </SidebarContent>
-        <SidebarFooter>
-          <div className="flex flex-col gap-2 p-2">
-            <div className="flex items-center gap-2">
-              <img
-                src="https://github.com/shadcn.png"
-                alt="User Avatar"
-                className="w-10 h-10 rounded-full"
-              />
-              <div>
-                <p className="text-sm font-medium text-white">
-                  {user?.name || "Admin"}
-                </p>
-                <p className="text-xs text-gray-400">
-                  {user?.email || "admin@example.com"}
-                </p>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+
+            {/* Plataforma */}
+            <SidebarGroup>
+              <SidebarGroupLabel>Platform</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {items.map((item) => (
+                    <SidebarMenuItem key={item.title}>
+                      <SidebarMenuButton asChild>
+                        <Link href={item.url}>
+                          <item.icon />
+                          <span>{item.title}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+
+            <SidebarFooter>
+              <div className="flex flex-col gap-2 p-2">
+                <div className="flex items-center gap-2">
+                  <img
+                    src="https://github.com/shadcn.png"
+                    alt="User Avatar"
+                    className="w-10 h-10 rounded-full"
+                  />
+                  <div>
+                    <p className="text-sm font-medium">
+                      {user?.name || "Admin"}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {user?.email || "admin@example.com"}
+                    </p>
+                  </div>
+                </div>
+                <Button
+                  variant="ghost"
+                  className="w-full justify-start text-destructive hover:text-destructive hover:bg-destructive/10"
+                  onClick={handleLogout}
+                >
+                  <LogOut className="mr-2 h-4 w-4" />
+                  Sair
+                </Button>
               </div>
-            </div>
-            <Button
-              variant="ghost"
-              className="w-full justify-start text-red-500 hover:text-red-600 hover:bg-red-500/10"
-              onClick={handleLogout}
-            >
-              <LogOut className="mr-2 h-4 w-4" />
-              Sair
-            </Button>
-          </div>
-        </SidebarFooter>
-      </Sidebar>
-      <main className="flex-1 p-4">{children}</main>
-    </SidebarProvider>
+            </SidebarFooter>
+          </SidebarContent>
+        </Sidebar>
+        <main className="flex-1 p-4">{children}</main>
+      </SidebarProvider>
+    </div>
   );
 }
