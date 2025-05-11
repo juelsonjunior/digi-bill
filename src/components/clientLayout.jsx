@@ -6,10 +6,11 @@ import { Main } from "@/components/template/main";
 import { usePathname } from "next/navigation";
 import { useAuthUser } from "@/hooks/useAuthUser";
 import { Loading } from "./loading";
+import { Suspense } from "react";
 
-export default function ClientLayout({ children }) {
+function ClientLayoutContent({ children }) {
   const routeName = usePathname();
-  const { loading } = useAuthUser();
+  const { loading, user } = useAuthUser();
   const isLoginPage = routeName === "/login";
   const isDashBoardPage = routeName.startsWith("/dashboard");
 
@@ -35,5 +36,13 @@ export default function ClientLayout({ children }) {
         <Toaster position="top-center" richColors />
       </ThemeProvider>
     </CartProvider>
+  );
+}
+
+export default function ClientLayout({ children }) {
+  return (
+    <Suspense fallback={<Loading className="h-screen" size="lg" />}>
+      <ClientLayoutContent>{children}</ClientLayoutContent>
+    </Suspense>
   );
 }

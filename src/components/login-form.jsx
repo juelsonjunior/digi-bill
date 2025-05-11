@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -16,7 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { IconEye, IconEyeOff, IconArrowNarrowLeft } from "@tabler/icons-react";
 
-export const LoginForm = () => {
+function LoginFormContent() {
   const [isSignMode, setIsSignMode] = useState(true);
   const [isResendPasswordMode, setIsResendPasswordMode] = useState(false);
   const [formData, setFormData] = useState({ email: "", password: "", name: "" });
@@ -101,11 +101,9 @@ export const LoginForm = () => {
           {isResendPasswordMode ? "Redefinir Senha" : "Bem-vindo ao DigiBill"}
         </h2>
         {!isResendPasswordMode && (
-
           <span className="">
             Ainda não tem conta? <span className="hover:underline cursor-pointer" onClick={() => setIsSignMode(!isSignMode)}>{isSignMode ? "Cadastrar" : "Login"}</span>
           </span>
-
         )}
       </div>
 
@@ -211,5 +209,20 @@ export const LoginForm = () => {
         </div>
       )}
     </div>
+  );
+}
+
+export const LoginForm = () => {
+  return (
+    <Suspense fallback={
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col items-center gap-2">
+          <h1 className="text-xl font-bold">DigiBill</h1>
+          <h2 className="text-lg font-semibold">Carregando...</h2>
+        </div>
+      </div>
+    }>
+      <LoginFormContent />
+    </Suspense>
   );
 };

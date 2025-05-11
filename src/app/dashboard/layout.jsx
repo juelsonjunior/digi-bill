@@ -29,6 +29,7 @@ import { logout } from "@/service/auth";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Loading } from "@/components/loading";
+import { Suspense } from "react";
 
 const items = [
   { title: "Usuários", url: "/dashboard/users", icon: Users },
@@ -43,7 +44,7 @@ const items = [
   { title: "Definições", url: "/dashboard/config", icon: Settings },
 ];
 
-export default function Layout({ children }) {
+function DashboardContent({ children }) {
   const { user, loading } = useAuthUser();
   const router = useRouter();
 
@@ -68,39 +69,22 @@ export default function Layout({ children }) {
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="flex h-screen">
       <SidebarProvider>
         <Sidebar>
           <SidebarContent>
             <SidebarGroup>
-              <SidebarGroupLabel>Painel administrativo</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton asChild>
-                      <Link href="/dashboard">
-                        <Home />
-                        <span>Home</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-
-            {/* Plataforma */}
-            <SidebarGroup>
-              <SidebarGroupLabel>Platform</SidebarGroupLabel>
+              <SidebarGroupLabel>Menu</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   {items.map((item) => (
-                    <SidebarMenuItem key={item.title}>
-                      <SidebarMenuButton asChild>
-                        <Link href={item.url}>
-                          <item.icon />
-                          <span>{item.title}</span>
-                        </Link>
-                      </SidebarMenuButton>
+                    <SidebarMenuItem key={item.url}>
+                      <Link href={item.url}>
+                        <SidebarMenuButton>
+                          <item.icon className="mr-2 h-4 w-4" />
+                          {item.title}
+                        </SidebarMenuButton>
+                      </Link>
                     </SidebarMenuItem>
                   ))}
                 </SidebarMenu>
@@ -136,8 +120,19 @@ export default function Layout({ children }) {
             </SidebarFooter>
           </SidebarContent>
         </Sidebar>
-        <main className="flex-1 p-4">{children}</main>
       </SidebarProvider>
+
+      <main className="flex-1 p-4">
+        {children}
+      </main>
     </div>
+  );
+}
+
+export default function DashboardLayout({ children }) {
+  return (
+    <Suspense fallback={<Loading className="h-screen" size="lg" />}>
+      <DashboardContent>{children}</DashboardContent>
+    </Suspense>
   );
 }
