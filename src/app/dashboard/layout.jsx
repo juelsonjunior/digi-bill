@@ -24,12 +24,13 @@ import {
   Tag,
   Users,
   LogOut,
+  Menu,
 } from "lucide-react";
 import { logout } from "@/service/auth";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Loading } from "@/components/loading";
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useState } from "react";
 
 const items = [
   { title: "Usuários", url: "/dashboard/users", icon: Users },
@@ -47,6 +48,7 @@ const items = [
 function DashboardContent({ children }) {
   const { user, loading } = useAuthUser();
   const router = useRouter();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   useEffect(() => {
     if (!loading && !user?.isAdmin) {
@@ -73,59 +75,90 @@ function DashboardContent({ children }) {
     return null;
   }
 
+  const MenuItems = () => (
+    <div className="flex flex-col h-full bg-background">
+      <div className="p-4">
+        <h2 className="text-lg font-semibold mb-4">Menu</h2>
+        <nav className="space-y-2">
+          {items.map((item) => (
+            <Link
+              key={item.url}
+              href={item.url}
+              onClick={() => setIsMenuOpen(false)}
+              className="flex items-center px-4 py-2 text-sm rounded-md hover:bg-accent"
+            >
+              <item.icon className="mr-2 h-4 w-4" />
+              {item.title}
+            </Link>
+          ))}
+        </nav>
+      </div>
+
+      <div className="mt-auto p-4 border-t">
+        <div className="flex items-center gap-2 mb-4">
+          <img
+            src="https://github.com/shadcn.png"
+            alt="User Avatar"
+            className="w-10 h-10 rounded-full"
+          />
+          <div>
+            <p className="text-sm font-medium">
+              {user?.name || "Admin"}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {user?.email || "admin@example.com"}
+            </p>
+          </div>
+        </div>
+        <Button
+          variant="ghost"
+          className="w-full justify-start text-destructive hover:text-destructive hover:bg-destructive/10"
+          onClick={handleLogout}
+        >
+          <LogOut className="mr-2 h-4 w-4" />
+          Sair
+        </Button>
+      </div>
+    </div>
+  );
+
   return (
     <div className="min-h-screen">
       <SidebarProvider>
-        <Sidebar>
-          <SidebarContent>
-            <SidebarGroup>
-              <SidebarGroupLabel>Menu</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {items.map((item) => (
-                    <SidebarMenuItem key={item.url}>
-                      <Link href={item.url}>
-                        <SidebarMenuButton>
-                          <item.icon className="mr-2 h-4 w-4" />
-                          {item.title}
-                        </SidebarMenuButton>
-                      </Link>
-                    </SidebarMenuItem>
-                  ))}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
+        <div className="md:hidden fixed top-4 left-4 z-[100]">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+          >
+            <Menu className="h-6 w-6" />
+          </Button>
+        </div>
 
-            <SidebarFooter>
-              <div className="flex flex-col gap-2 p-2">
-                <div className="flex items-center gap-2">
-                  <img
-                    src="https://github.com/shadcn.png"
-                    alt="User Avatar"
-                    className="w-10 h-10 rounded-full"
-                  />
-                  <div>
-                    <p className="text-sm font-medium">
-                      {user?.name || "Admin"}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {user?.email || "admin@example.com"}
-                    </p>
-                  </div>
-                </div>
-                <Button
-                  variant="ghost"
-                  className="w-full justify-start text-destructive hover:text-destructive hover:bg-destructive/10"
-                  onClick={handleLogout}
-                >
-                  <LogOut className="mr-2 h-4 w-4" />
-                  Sair
-                </Button>
-              </div>
-            </SidebarFooter>
-          </SidebarContent>
-        </Sidebar>
-        <main className="flex-1 p-4">
+        {/* Overlay para fechar o menu ao clicar fora */}
+        {isMenuOpen && (
+          <div
+            className="fixed inset-0 bg-black/50 z-[90] md:hidden"
+            onClick={() => setIsMenuOpen(false)}
+          />
+        )}
+
+        <div
+          className={`
+            fixed md:relative
+            top-0 left-0
+            h-full w-[280px]
+            bg-background
+            transform transition-transform duration-200 ease-in-out
+            z-[95]
+            ${isMenuOpen ? 'translate-x-0' : '-translate-x-full'}
+            md:translate-x-0
+          `}
+        >
+          <MenuItems />
+        </div>
+
+        <main className="flex-1 p-4 md:ml-0">
           {children}
         </main>
       </SidebarProvider>
