@@ -29,7 +29,7 @@ import { logout } from "@/service/auth";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Loading } from "@/components/loading";
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
 
 const items = [
   { title: "Usuários", url: "/dashboard/users", icon: Users },
@@ -48,6 +48,12 @@ function DashboardContent({ children }) {
   const { user, loading } = useAuthUser();
   const router = useRouter();
 
+  useEffect(() => {
+    if (!loading && !user?.isAdmin) {
+      router.push("/");
+    }
+  }, [user, loading, router]);
+
   const handleLogout = async () => {
     try {
       await logout();
@@ -64,12 +70,11 @@ function DashboardContent({ children }) {
   }
 
   if (!user?.isAdmin) {
-    router.push("/");
     return null;
   }
 
   return (
-    <div className="flex h-screen">
+    <div className="min-h-screen">
       <SidebarProvider>
         <Sidebar>
           <SidebarContent>
@@ -120,11 +125,10 @@ function DashboardContent({ children }) {
             </SidebarFooter>
           </SidebarContent>
         </Sidebar>
+        <main className="flex-1 p-4">
+          {children}
+        </main>
       </SidebarProvider>
-
-      <main className="flex-1 p-4">
-        {children}
-      </main>
     </div>
   );
 }
