@@ -10,12 +10,10 @@ Digi-Bill é uma aplicação moderna de gerenciamento de faturas e pagamentos, c
 - [Firebase](https://firebase.google.com/)
 - [Stripe](https://stripe.com/)
 - [Chart.js](https://www.chartjs.org/)
-- [NextAuth.js](https://next-auth.js.org/)
 
 ## ✨ Funcionalidades
 
 - 💳 Processamento de pagamentos com Stripe
-- 🔐 Autenticação segura com NextAuth.js
 - 📊 Visualização de dados com Chart.js
 - 🌙 Modo escuro/claro
 - 📱 Design responsivo
