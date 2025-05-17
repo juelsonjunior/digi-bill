@@ -125,6 +125,20 @@ export const CartProvider = ({ children }) => {
     return productList.reduce((acc, product) => acc + (product.subtotal || 0), 0);
   };
 
+  // Limpar carrinho
+  const clearCart = async () => {
+    if (!user) return;
+
+    try {
+      await setDoc(doc(db, "cart", user.uid), { products: [] });
+      setProductList([]);
+      toast.success("Carrinho limpo com sucesso!");
+    } catch (error) {
+      console.error("Erro ao limpar o carrinho:", error);
+      toast.error("Erro ao limpar o carrinho.");
+    }
+  };
+
   return (
     <CartContext.Provider
       value={{
@@ -133,6 +147,7 @@ export const CartProvider = ({ children }) => {
         delProductCart,
         productList,
         calcProductCart,
+        clearCart,
       }}
     >
       {children}
