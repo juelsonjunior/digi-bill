@@ -22,7 +22,7 @@ const CheckoutForm = () => {
     const elements = useElements();
     const [error, setError] = useState(null);
     const [processing, setProcessing] = useState(false);
-    const { productList, calcProductCart } = useContext(CartContext);
+    const { productList, calcProductCart, clearCart } = useContext(CartContext);
     const { user, loading } = useAuthUser();
     const router = useRouter();
     const [formData, setFormData] = useState({
@@ -131,6 +131,9 @@ const CheckoutForm = () => {
             if (data.error) {
                 throw new Error(data.error);
             }
+
+            // Limpar o carrinho após o pagamento bem-sucedido
+            await clearCart();
 
             // Redirecionar para a página de sucesso
             router.push(`/checkout/success?payment_intent=${data.paymentIntentId}`);
