@@ -126,9 +126,11 @@ export default function Cart() {
                 <p>Total</p>
                 <p>{formatPrice(totalPrice)}</p>
               </div>
-              <button className="w-full bg-orange-500 text-white py-3 rounded-lg mt-4 cursor-pointer">
-                Finalizar compra
-              </button>
+              <Link href="/checkout">
+                <button className="w-full bg-orange-500 text-white py-3 rounded-lg mt-4 cursor-pointer">
+                  Finalizar compra
+                </button>
+              </Link>
             </div>
           </div>
         </div>
