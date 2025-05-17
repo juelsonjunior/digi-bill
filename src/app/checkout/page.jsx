@@ -13,6 +13,7 @@ import {
 import { useAuthUser } from "@/hooks/useAuthUser";
 import { useRouter } from "next/navigation";
 import { Loading } from "@/components/loading";
+import { toast } from "sonner";
 
 // Substitua pela sua chave pública do Stripe
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY);
@@ -32,6 +33,14 @@ const CheckoutForm = () => {
         city: "",
         postalCode: "",
     });
+
+    // Verificar se há produtos no carrinho
+    useEffect(() => {
+        if (!loading && (productList.length === 0 || calcProductCart() === 0)) {
+            toast.error("Adicione produtos ao carrinho antes de finalizar a compra");
+            router.push("/product");
+        }
+    }, [productList, calcProductCart, loading, router]);
 
     // Preencher dados do usuário automaticamente
     useEffect(() => {
@@ -280,8 +289,8 @@ const CheckoutForm = () => {
 
             <button
                 type="submit"
-                disabled={!stripe || processing}
-                className="w-full bg-orange-500 text-white py-3 rounded-lg disabled:opacity-50"
+                disabled={!stripe || processing || productList.length === 0 || calcProductCart() === 0}
+                className="w-full bg-orange-500 text-white py-3 rounded-lg disabled:opacity-50 disabled:cursor-progress"
             >
                 {processing ? "Processando..." : "Finalizar Pagamento"}
             </button>
@@ -291,6 +300,16 @@ const CheckoutForm = () => {
 
 export default function Checkout() {
     const { loading } = useAuthUser();
+    const { productList, calcProductCart } = useContext(CartContext);
+    const router = useRouter();
+
+    // Verificar se há produtos no carrinho
+    useEffect(() => {
+        if (!loading && (productList.length === 0 || calcProductCart() === 0)) {
+            toast.error("Adicione produtos ao carrinho antes de finalizar a compra");
+            router.push("/product");
+        }
+    }, [productList, calcProductCart, loading, router]);
 
     if (loading) {
         return <Loading className="h-screen" size="lg" />;
