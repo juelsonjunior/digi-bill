@@ -25,6 +25,7 @@ import {
   Users,
   LogOut,
   Menu,
+  HomeIcon,
 } from "lucide-react";
 import { logout } from "@/service/auth";
 import { toast } from "sonner";
@@ -33,6 +34,7 @@ import { Loading } from "@/components/loading";
 import { Suspense, useEffect, useState } from "react";
 
 const items = [
+  { title: "Home", url: "/dashboard/", icon: HomeIcon },
   { title: "Usuários", url: "/dashboard/users", icon: Users },
   { title: "Produtos", url: "/dashboard/products", icon: Tag },
   { title: "Categorias", url: "/dashboard/category", icon: Calendar },
