@@ -86,10 +86,12 @@ export const loginWithGoogle = async () => {
 
     if (!userSnap.exists()) {
       await setDoc(userRef, {
+        uid: user.uid,
         email: user.email,
         name: user.displayName || "Usuário",
         isAdmin: false,
-        createdAt: new Date(),
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
       });
     }
 
