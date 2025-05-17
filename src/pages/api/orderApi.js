@@ -18,7 +18,7 @@ export default async function handler(req, res) {
             }
 
             const token = authHeader.split(" ")[1];
-            const { paymentMethodId, items, total, address } = req.body;
+            const { paymentMethodId, items, total, address, userEmail } = req.body;
 
             if (!paymentMethodId || !items || !total) {
                 return res.status(400).json({ error: "Dados do pagamento incompletos" });
@@ -30,7 +30,7 @@ export default async function handler(req, res) {
                 currency: "brl",
                 payment_method: paymentMethodId,
                 confirm: true,
-                return_url: "https://localhost:3000/dashboard/order/success",
+                return_url: "https://localhost:3000/checkout/success",
                 metadata: {
                     address: JSON.stringify(address),
                 },
@@ -39,6 +39,7 @@ export default async function handler(req, res) {
             // Salvar o pedido no Firebase
             const orderData = {
                 userId: token,
+                userEmail: userEmail,
                 items: items,
                 total: total,
                 address: address,

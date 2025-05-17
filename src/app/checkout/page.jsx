@@ -116,6 +116,7 @@ const CheckoutForm = () => {
                         city: formData.city,
                         postalCode: formData.postalCode,
                     },
+                    userEmail: user.email
                 }),
             });
 
@@ -132,7 +133,7 @@ const CheckoutForm = () => {
             }
 
             // Redirecionar para a página de sucesso
-            router.push(`/dashboard/order/success?payment_intent=${data.paymentIntentId}`);
+            router.push(`/checkout/success?payment_intent=${data.paymentIntentId}`);
         } catch (error) {
             console.error("Erro no checkout:", error);
             setError(error.message || "Erro ao processar pagamento. Por favor, tente novamente.");
