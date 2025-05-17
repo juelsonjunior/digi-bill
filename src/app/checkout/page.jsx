@@ -101,7 +101,7 @@ const CheckoutForm = () => {
             }
 
             // Enviar para nossa API
-            const response = await fetch("/api/orders", {
+            const response = await fetch("/api/orderApi", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
