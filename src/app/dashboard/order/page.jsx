@@ -31,7 +31,7 @@ export default function OrdersPage() {
     useEffect(() => {
         const fetchOrders = async () => {
             try {
-                const response = await fetch("/api/orders");
+                const response = await fetch("/api/orderApi");
 
                 if (!response.ok) {
                     throw new Error(`HTTP error! status: ${response.status}`);
