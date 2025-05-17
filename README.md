@@ -23,7 +23,7 @@ Digi-Bill é uma aplicação moderna de gerenciamento de faturas e pagamentos, c
 
 1. Clone o repositório:
 ```bash
-git clone https://github.com/seu-usuario/digi-bill.git
+git clone https://github.com/juelsonjunior/digi-bill
 ```
 
 2. Instale as dependências:
@@ -64,13 +64,8 @@ O projeto utiliza uma combinação de componentes modernos e acessíveis do Radi
 
 ## 🔒 Segurança
 
-- Autenticação segura com NextAuth.js
 - Integração com Firebase para gerenciamento de dados
 - Processamento seguro de pagamentos com Stripe
-
-## 🤝 Contribuindo
-
-Contribuições são sempre bem-vindas! Sinta-se à vontade para abrir uma issue ou enviar um pull request.
 
 ## 📄 Licença
 
@@ -78,8 +73,6 @@ Este projeto está sob a licença MIT. Veja o arquivo [LICENSE](LICENSE) para ma
 
 ## 👥 Autores
 
-- Seu Nome - Desenvolvimento inicial
+- Juelson júnior - Desenvolvimento inicial
 
 ---
-
-Feito com ❤️ por [Seu Nome]
