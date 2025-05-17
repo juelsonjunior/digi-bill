@@ -31,7 +31,9 @@ export default function OrdersPage() {
         return date.toLocaleDateString('pt-BR', {
             day: '2-digit',
             month: 'long',
-            year: 'numeric'
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
         });
     };
 
