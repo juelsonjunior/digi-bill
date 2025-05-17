@@ -27,10 +27,10 @@ export default function CheckoutSuccess() {
 
     return (
         <div className="container mx-auto px-4 py-16 text-center">
-            <div className="max-w-2xl mx-auto bg-white p-8 rounded-lg shadow-lg">
+            <div className="max-w-2xl mx-auto bg-black border p-8 rounded-lg shadow-lg">
                 <div className="mb-6">
                     <svg
-                        className="w-16 h-16 text-green-500 mx-auto"
+                        className="w-16 h-16 text-white mx-auto bg-green-500 rounded-full p-2"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -43,8 +43,8 @@ export default function CheckoutSuccess() {
                         />
                     </svg>
                 </div>
-                <h1 className="text-3xl font-bold mb-4">Pedido Realizado com Sucesso!</h1>
-                <p className="text-gray-600 mb-6">
+                <h1 className="text-2xl font-bold mb-4">Pedido Realizado com Sucesso!</h1>
+                <p className="text-white mb-6">
                     Obrigado por sua compra! Seu pedido foi processado com sucesso.
                 </p>
                 <div className="space-y-4">
