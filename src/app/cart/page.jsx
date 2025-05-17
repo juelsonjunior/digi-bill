@@ -74,7 +74,7 @@ export default function Cart() {
           </div>
 
           {/* Subtotal */}
-          <p className="text-center">{formatPrice(product.subtotal || 0)}Kz</p>
+          <p className="text-center">{formatPrice(product.subtotal || 0)}</p>
         </div>
       );
     });
