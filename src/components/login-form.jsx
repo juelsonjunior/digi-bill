@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, Suspense } from "react";
+import { useState, Suspense, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { IconEye, IconEyeOff, IconArrowNarrowLeft } from "@tabler/icons-react";
+import { useAuthUser } from "@/hooks/useAuthUser";
 
 function LoginFormContent() {
   const [isSignMode, setIsSignMode] = useState(true);
@@ -25,6 +26,20 @@ function LoginFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl");
+  const { user } = useAuthUser();
+
+  // Redirecionar se já estiver logado
+  useEffect(() => {
+    if (user) {
+      if (user.isAdmin) {
+        router.push("/dashboard");
+      } else if (callbackUrl) {
+        router.push(callbackUrl);
+      } else {
+        router.push("/");
+      }
+    }
+  }, [user, callbackUrl, router]);
 
   const handleInputChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });

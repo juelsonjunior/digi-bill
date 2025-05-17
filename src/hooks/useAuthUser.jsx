@@ -16,16 +16,27 @@ export const useAuthUser = () => {
   const callbackUrl = searchParams.get("callbackUrl");
 
   const updateUserState = (userData) => {
+    console.log("Dados do usuário recebidos:", userData); // Debug
+
     if (!userData) {
       setUser(null);
-      if (pathname.startsWith("/dashboard")) {
-        router.push("/login");
+      // Só redireciona para o login se estiver tentando acessar área protegida
+      if (pathname.startsWith("/dashboard") || pathname === "/checkout") {
+        const currentPath = pathname + (searchParams.toString() ? `?${searchParams.toString()}` : "");
+        router.push(`/login?callbackUrl=${encodeURIComponent(currentPath)}`);
       }
       return;
     }
 
     const isAdmin = userData.isAdmin || false;
-    setUser({ ...userData, isAdmin });
+    const userWithToken = {
+      ...userData,
+      isAdmin,
+      token: userData.token || auth.currentUser?.accessToken // Garantir que o token está presente
+    };
+
+    console.log("Usuário atualizado:", userWithToken); // Debug
+    setUser(userWithToken);
 
     // Redirecionamento baseado em permissões
     if (isAdmin) {
@@ -41,6 +52,8 @@ export const useAuthUser = () => {
 
   useEffect(() => {
     const unsubscribeAuth = onAuthStateChanged(auth, async (user) => {
+      console.log("Estado de autenticação alterado:", user); // Debug
+
       if (!user) {
         updateUserState(null);
         setLoading(false);
@@ -51,7 +64,9 @@ export const useAuthUser = () => {
         const userRef = doc(db, "users", user.uid);
         const unsubscribeUser = onSnapshot(userRef, (doc) => {
           if (doc.exists()) {
-            updateUserState({ ...user, ...doc.data() });
+            const userData = { ...user, ...doc.data() };
+            console.log("Dados do Firestore:", userData); // Debug
+            updateUserState(userData);
           } else {
             updateUserState(null);
           }
@@ -67,7 +82,7 @@ export const useAuthUser = () => {
     });
 
     return () => unsubscribeAuth();
-  }, [pathname]);
+  }, [pathname, searchParams]);
 
   const updateUser = (newUserData) => {
     setUser(newUserData);
