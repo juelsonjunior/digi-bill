@@ -49,7 +49,7 @@ export default function CheckoutSuccess() {
                 </p>
                 <div className="space-y-4">
                     <Link
-                        href="/dashboard/orders"
+                        href="/orders"
                         className="inline-block bg-orange-500 text-white px-6 py-3 rounded-lg hover:bg-orange-600 transition-colors"
                     >
                         Ver Meus Pedidos

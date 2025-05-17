@@ -102,7 +102,9 @@ export function DropDownUser() {
               </DropdownMenuItem>
               <DropdownMenuItem className="cursor-pointer">
                 <IconShoppingBag stroke={1} />
+                <Link href="/orders">
                 <span>Pedidos</span>
+                </Link>
               </DropdownMenuItem>
               <DropdownMenuItem className="cursor-pointer">
                 <IconShoppingCart stroke={1} />
