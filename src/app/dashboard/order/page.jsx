@@ -24,6 +24,7 @@ import {
 export default function OrdersPage() {
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedOrder, setSelectedOrder] = useState(null);
     const [openDialog, setOpenDialog] = useState(false);
@@ -31,10 +32,12 @@ export default function OrdersPage() {
     useEffect(() => {
         const fetchOrders = async () => {
             try {
+                setError(null);
                 const response = await fetch("/api/orderApi");
 
                 if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || `Erro ao buscar pedidos: ${response.status}`);
                 }
 
                 const data = await response.json();
@@ -42,6 +45,7 @@ export default function OrdersPage() {
                 setOrders(data);
             } catch (error) {
                 console.error("Erro ao buscar pedidos:", error);
+                setError(error.message);
             } finally {
                 setLoading(false);
             }
@@ -53,7 +57,7 @@ export default function OrdersPage() {
     const filteredOrders = orders.filter(order => {
         const searchLower = searchTerm.toLowerCase();
         return (
-            order.id.toLowerCase().includes(searchLower) ||
+            order.userEmail.toLowerCase().includes(searchLower) ||
             order.status.toLowerCase().includes(searchLower) ||
             formatPrice(order.total).toLowerCase().includes(searchLower)
         );
@@ -68,13 +72,24 @@ export default function OrdersPage() {
         return <Loading className="h-screen" size="lg" />;
     }
 
+    if (error) {
+        return (
+            <div className="container mx-auto px-4 py-8">
+                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded relative" role="alert">
+                    <strong className="font-bold">Erro!</strong>
+                    <span className="block sm:inline"> {error}</span>
+                </div>
+            </div>
+        );
+    }
+
     return (
         <div className="container mx-auto px-4 py-8">
             <div className="flex items-center justify-between mb-6">
                 <h1 className="text-3xl font-bold">Pedidos</h1>
                 <div className="flex items-center gap-4">
                     <Input
-                        placeholder="Buscar pedidos..."
+                        placeholder="Buscar por email..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                         className="max-w-sm"
@@ -86,7 +101,7 @@ export default function OrdersPage() {
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>ID do Pedido</TableHead>
+                            <TableHead>Email do Cliente</TableHead>
                             <TableHead>Data</TableHead>
                             <TableHead>Status</TableHead>
                             <TableHead>Total</TableHead>
@@ -103,7 +118,7 @@ export default function OrdersPage() {
                         ) : (
                             filteredOrders.map((order) => (
                                 <TableRow key={order.id}>
-                                    <TableCell>{order.id}</TableCell>
+                                    <TableCell>{order.userEmail}</TableCell>
                                     <TableCell>
                                         {new Date(order.createdAt).toLocaleDateString()}
                                     </TableCell>
@@ -145,8 +160,8 @@ export default function OrdersPage() {
                                 <h3 className="font-semibold mb-2">Informações do Pedido</h3>
                                 <div className="grid grid-cols-2 gap-4">
                                     <div>
-                                        <p className="text-sm text-gray-500">ID do Pedido</p>
-                                        <p>{selectedOrder.id}</p>
+                                        <p className="text-sm text-gray-500">Email do Cliente</p>
+                                        <p>{selectedOrder.userEmail}</p>
                                     </div>
                                     <div>
                                         <p className="text-sm text-gray-500">Data</p>

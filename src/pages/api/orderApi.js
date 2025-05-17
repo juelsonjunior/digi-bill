@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { db } from "@/service/firebase";
-import { collection, addDoc, getDocs, query, orderBy } from "firebase/firestore";
+import { collection, addDoc, getDocs, query, orderBy, doc, getDoc } from "firebase/firestore";
 
 // Inicializa o Stripe com a chave secreta
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
@@ -62,6 +62,8 @@ export default async function handler(req, res) {
         }
     } else if (req.method === 'GET') {
         try {
+            console.log("Iniciando busca de pedidos...");
+            
             // Buscar todos os pedidos do Firebase ordenados por data
             const ordersQuery = query(
                 collection(db, "orders"),
@@ -69,16 +71,62 @@ export default async function handler(req, res) {
             );
             
             const querySnapshot = await getDocs(ordersQuery);
-            const orders = querySnapshot.docs.map(doc => ({
-                id: doc.id,
-                ...doc.data()
-            }));
+            console.log(`Encontrados ${querySnapshot.docs.length} pedidos`);
 
-            console.log("Pedidos encontrados:", orders);
+            const orders = [];
+            
+            for (const doc of querySnapshot.docs) {
+                try {
+                    const orderData = doc.data();
+                    console.log("Dados do pedido:", orderData);
+
+                    // Buscar dados do usuário
+                    if (orderData.userId) {
+                        console.log("Buscando usuário com ID:", orderData.userId);
+                        const userDoc = await getDoc(doc(db, "users", orderData.userId));
+                        
+                        if (userDoc.exists()) {
+                            const userData = userDoc.data();
+                            console.log("Dados do usuário encontrados:", userData);
+                            orders.push({
+                                id: doc.id,
+                                ...orderData,
+                                userEmail: userData.email || 'Email não encontrado'
+                            });
+                        } else {
+                            console.log("Usuário não encontrado para o ID:", orderData.userId);
+                            orders.push({
+                                id: doc.id,
+                                ...orderData,
+                                userEmail: 'Usuário não encontrado'
+                            });
+                        }
+                    } else {
+                        console.log("Pedido sem userId:", doc.id);
+                        orders.push({
+                            id: doc.id,
+                            ...orderData,
+                            userEmail: 'ID do usuário não encontrado'
+                        });
+                    }
+                } catch (error) {
+                    console.error(`Erro ao processar pedido ${doc.id}:`, error);
+                    orders.push({
+                        id: doc.id,
+                        ...doc.data(),
+                        userEmail: 'Erro ao buscar usuário'
+                    });
+                }
+            }
+
+            console.log("Pedidos processados:", orders);
             return res.status(200).json(orders);
         } catch (error) {
             console.error("Erro ao buscar pedidos:", error);
-            return res.status(500).json({ error: error.message || "Erro ao buscar pedidos" });
+            return res.status(500).json({ 
+                error: error.message || "Erro ao buscar pedidos",
+                details: error.stack
+            });
         }
     } else {
         return res.status(405).json({ error: "Método não permitido" });
