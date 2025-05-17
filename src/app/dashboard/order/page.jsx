@@ -150,64 +150,89 @@ export default function OrdersPage() {
             </div>
 
             <Dialog open={openDialog} onOpenChange={setOpenDialog}>
-                <DialogContent className="max-w-3xl">
+                <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle>Detalhes do Pedido</DialogTitle>
                     </DialogHeader>
                     {selectedOrder && (
-                        <div className="space-y-6">
+                        <div className="space-y-8">
+                            {/* Detalhes do Pedido */}
                             <div>
-                                <h3 className="font-semibold mb-2">Informações do Pedido</h3>
-                                <div className="grid grid-cols-2 gap-4">
-                                    <div>
-                                        <p className="text-sm text-gray-500">Email do Cliente</p>
-                                        <p>{selectedOrder.userEmail}</p>
-                                    </div>
-                                    <div>
-                                        <p className="text-sm text-gray-500">Data</p>
-                                        <p>{new Date(selectedOrder.createdAt).toLocaleString()}</p>
-                                    </div>
-                                    <div>
-                                        <p className="text-sm text-gray-500">Status</p>
-                                        <p>{selectedOrder.status === 'paid' ? 'Pago' : 'Pendente'}</p>
-                                    </div>
-                                    <div>
-                                        <p className="text-sm text-gray-500">Total</p>
-                                        <p>{formatPrice(selectedOrder.total)}</p>
-                                    </div>
+                                <div className="bg-slate-50/10 p-4 rounded-lg space-y-2">
+                                    <p className="flex items-center gap-2">
+                                        <span className="text-gray-500 min-w-[80px]">Status:</span>
+                                        <span className={`px-2 py-1 rounded-full text-sm font-medium ${selectedOrder.status === "paid"
+                                            ? "bg-green-100 text-green-800"
+                                            : "bg-yellow-100 text-yellow-800"
+                                            }`}>
+                                            {selectedOrder.status === "paid" ? "Pago" : "Pendente"}
+                                        </span>
+                                    </p>
+                                    <p className="flex items-center gap-2">
+                                        <span className="text-gray-500 min-w-[80px]">Data de compra:</span>
+                                        <span>{new Date(selectedOrder.createdAt).toLocaleString()}</span>
+                                    </p>
+                                    <p className="flex items-center gap-2">
+                                        <span className="text-gray-500 min-w-[80px]">Total pago:</span>
+                                        <span className="font-semibold">{formatPrice(selectedOrder.total)}</span>
+                                    </p>
                                 </div>
                             </div>
 
+                            {/* Produtos */}
                             <div>
-                                <h3 className="font-semibold mb-2">Endereço de Entrega</h3>
-                                <div className="grid grid-cols-2 gap-4">
-                                    <div>
-                                        <p className="text-sm text-gray-500">Endereço</p>
-                                        <p>{selectedOrder.address.street}</p>
-                                    </div>
-                                    <div>
-                                        <p className="text-sm text-gray-500">Cidade</p>
-                                        <p>{selectedOrder.address.city}</p>
-                                    </div>
-                                    <div>
-                                        <p className="text-sm text-gray-500">CEP</p>
-                                        <p>{selectedOrder.address.postalCode}</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div>
-                                <h3 className="font-semibold mb-2">Itens do Pedido</h3>
-                                <div className="space-y-2">
+                                <h3 className="text-lg font-semibold mb-4">Produtos Comprados</h3>
+                                <div className="space-y-3">
                                     {selectedOrder.items.map((item, index) => (
-                                        <div key={index} className="flex justify-between items-center p-2 bg-slate-50/10 rounded">
-                                            <div>
-                                                <p className="font-medium">{item.title}</p>
-                                                <p className="text-sm text-gray-500">Quantidade: {item.quantity}</p>
+                                        <div key={index} className="bg-slate-50/10 p-4 rounded-lg">
+                                            <div className="flex items-center justify-between">
+                                                <div className="flex items-center gap-4">
+                                                    <p className="font-medium">{item.title || 'Produto sem nome'}</p>
+                                                    <p className="text-sm text-gray-500">{item.quantity} unidade{item.quantity > 1 ? 's' : ''}</p>
+                                                </div>
+                                                <span className="text-gray-600 font-medium">
+                                                    {formatPrice(item.subtotal)}
+                                                </span>
                                             </div>
-                                            <p className="font-medium">{formatPrice(item.subtotal)}</p>
                                         </div>
                                     ))}
+                                </div>
+                            </div>
+
+                            {/* Endereço */}
+                            <div>
+                                <h3 className="text-lg font-semibold mb-4">Endereço de Entrega</h3>
+                                <div className="bg-slate-50/10 p-4 rounded-lg space-y-2">
+                                    {selectedOrder.address ? (
+                                        <>
+                                            <p className="flex items-center gap-2">
+                                                <span className="text-gray-500 min-w-[80px]">Endereço:</span>
+                                                <span>{selectedOrder.address.street}</span>
+                                            </p>
+                                            <p className="flex items-center gap-2">
+                                                <span className="text-gray-500 min-w-[80px]">Cidade:</span>
+                                                <span>{selectedOrder.address.city}</span>
+                                            </p>
+                                            <p className="flex items-center gap-2">
+                                                <span className="text-gray-500 min-w-[80px]">CEP:</span>
+                                                <span>{selectedOrder.address.postalCode}</span>
+                                            </p>
+                                        </>
+                                    ) : (
+                                        <p className="text-gray-500">Endereço não disponível</p>
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* Informações Adicionais */}
+                            <div className="grid grid-cols-2 gap-4 bg-slate-50/10 p-4 rounded-lg">
+                                <div>
+                                    <h4 className="text-sm font-medium text-gray-500 mb-2">Método de Pagamento</h4>
+                                    <p>Cartão de Crédito</p>
+                                </div>
+                                <div>
+                                    <h4 className="text-sm font-medium text-gray-500 mb-2">Email</h4>
+                                    <p>{selectedOrder.userEmail}</p>
                                 </div>
                             </div>
                         </div>
