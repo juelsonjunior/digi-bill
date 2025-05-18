@@ -9,12 +9,13 @@ import {
   getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table"
-import { ArrowUpDown, ChevronDown, MoreHorizontal, Plus, Shield } from "lucide-react"
-import { collection, getDocs, updateDoc, doc } from "firebase/firestore"
+import { ArrowUpDown, ChevronDown, MoreHorizontal, Plus, Shield, Trash2 } from "lucide-react"
+import { collection, getDocs, updateDoc, doc, deleteDoc, getDoc } from "firebase/firestore"
 import { db } from "@/service/firebase"
 import { register } from "@/service/auth"
 import { toast } from "sonner"
 import { useAuthUser } from "@/hooks/useAuthUser"
+import { getAuth, deleteUser } from "firebase/auth"
 
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -174,6 +175,42 @@ export default function UserPage() {
     setOpenDialog(true)
   }
 
+  const handleDelete = async (id) => {
+    if (!window.confirm('Tem certeza que deseja excluir este usuário?')) return;
+
+    try {
+      // Verificar se o usuário atual é admin
+      if (!user?.isAdmin) {
+        toast.error('Apenas administradores podem excluir usuários');
+        return;
+      }
+
+      // Verificar se não está tentando excluir a si mesmo
+      const userRef = doc(db, "users", id);
+      const userDoc = await getDoc(userRef);
+      const userData = userDoc.data();
+
+      if (user?.email === userData.email) {
+        toast.error('Você não pode excluir seu próprio usuário');
+        return;
+      }
+
+      // Excluir do Firestore
+      await deleteDoc(userRef);
+      toast.success('Usuário excluído com sucesso');
+
+      // Atualizar a lista de usuários
+      const querySnapshot = await getDocs(collection(db, "users"));
+      const fetchedData = querySnapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      }));
+      setData(fetchedData);
+    } catch (error) {
+      toast.error('Erro ao excluir usuário: ' + error.message);
+    }
+  };
+
   const columns = [
     {
       id: "select",
@@ -289,16 +326,25 @@ export default function UserPage() {
       id: "actions",
       header: "Acções",
       cell: ({ row }) => (
-        <Button
-          variant="ghost"
-          className="h-8 w-8 p-0"
-          onClick={() => {
-            const user = row.original
-            handleEdit(user)
-          }}
-        >
-          <MoreHorizontal />
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            variant="ghost"
+            className="h-8 w-8 p-0"
+            onClick={() => {
+              const user = row.original
+              handleEdit(user)
+            }}
+          >
+            <MoreHorizontal />
+          </Button>
+          <Button
+            variant="ghost"
+            className="h-8 w-8 p-0 text-destructive"
+            onClick={() => handleDelete(row.original.id)}
+          >
+            <Trash2 className="h-4 w-4" />
+          </Button>
+        </div>
       ),
     },
   ]
