@@ -1,25 +1,27 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
+import { useContext } from "react";
+import { CartContext } from "@/context/cart";
 import { useAuthUser } from "@/hooks/useAuthUser";
 import { Loading } from "@/components/loading";
 import Link from "next/link";
 
-export default function CheckoutSuccess() {
+export default function SuccessPage() {
     const searchParams = useSearchParams();
-    const { user } = useAuthUser();
-    const [loading, setLoading] = useState(true);
-    const [orderDetails, setOrderDetails] = useState(null);
+    const { clearCart } = useContext(CartContext);
+    const { user, loading } = useAuthUser();
+    const paymentIntent = searchParams.get("payment_intent");
+    const hasClearedCart = useRef(false);
 
     useEffect(() => {
-        const paymentIntentId = searchParams.get("payment_intent");
-
-        if (paymentIntentId) {
-            // Aqui você pode buscar os detalhes do pedido se necessário
-            setLoading(false);
+        if (user && paymentIntent && !hasClearedCart.current) {
+            // Limpar o carrinho apenas uma vez
+            clearCart();
+            hasClearedCart.current = true;
         }
-    }, [searchParams]);
+    }, [user, paymentIntent, clearCart]);
 
     if (loading) {
         return <Loading className="h-screen" size="lg" />;
