@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useAuthUser } from "@/hooks/useAuthUser";
+import { useRouter } from "next/navigation";
 import {
     Table,
     TableBody,
@@ -25,6 +26,7 @@ export default function OrdersPage() {
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
     const { user } = useAuthUser();
+    const router = useRouter();
 
     const formatDate = (dateString) => {
         const date = new Date(dateString);
@@ -38,6 +40,11 @@ export default function OrdersPage() {
     };
 
     useEffect(() => {
+        if (!user) {
+            router.push('/');
+            return;
+        }
+
         const fetchOrders = async () => {
             try {
                 const response = await fetch("/api/orderApi", {
@@ -54,10 +61,12 @@ export default function OrdersPage() {
             }
         };
 
-        if (user) {
-            fetchOrders();
-        }
-    }, [user]);
+        fetchOrders();
+    }, [user, router]);
+
+    if (!user) {
+        return null;
+    }
 
     if (loading) {
         return (
