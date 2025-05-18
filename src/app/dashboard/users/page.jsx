@@ -260,11 +260,10 @@ export default function UserPage() {
       header: "Tipo",
       cell: ({ row }) => {
         const isAdmin = row.getValue("isAdmin");
-        const isCurrentUser = row.original.id === user?.id;
-        const isCurrentUserAdmin = user?.isAdmin;
 
         const handleTypeChange = async () => {
-          if (isCurrentUser && isCurrentUserAdmin) {
+          // Verificar se não está tentando alterar o próprio tipo
+          if (user?.email === row.original.email) {
             toast.error("Você não pode alterar seu próprio tipo de usuário");
             return;
           }
@@ -306,11 +305,11 @@ export default function UserPage() {
             className={cn(
               "flex items-center gap-2",
               isAdmin ? "bg-primary" : "bg-transparent",
-              isCurrentUser && isCurrentUserAdmin && "bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              user?.email === row.original.email && "bg-destructive text-destructive-foreground hover:bg-destructive/90"
             )}
             onClick={handleTypeChange}
-            disabled={isCurrentUser && isCurrentUserAdmin}
-            title={isCurrentUser && isCurrentUserAdmin ? "Você não pode alterar seu próprio tipo de usuário" : ""}
+            disabled={user?.email === row.original.email}
+            title={user?.email === row.original.email ? "Você não pode alterar seu próprio tipo de usuário" : ""}
           >
             <Shield className="h-4 w-4" />
             Admin
