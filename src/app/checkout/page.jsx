@@ -37,8 +37,11 @@ const CheckoutForm = () => {
     // Verificar se há produtos no carrinho
     useEffect(() => {
         if (!loading && (productList.length === 0 || calcProductCart() === 0)) {
-            toast.error("Adicione produtos ao carrinho antes de finalizar a compra");
-            router.push("/product");
+            // Não redirecionar se estiver na página de sucesso
+            if (!window.location.pathname.includes('/checkout/success')) {
+                toast.error("Adicione produtos ao carrinho antes de finalizar a compra");
+                router.push("/product");
+            }
         }
     }, [productList, calcProductCart, loading, router]);
 
@@ -141,11 +144,8 @@ const CheckoutForm = () => {
                 throw new Error(data.error);
             }
 
-            // Limpar o carrinho após o pagamento bem-sucedido
-            await clearCart();
-
-            // Redirecionar para a página de sucesso
-            router.push(`/checkout/success?payment_intent=${data.paymentIntentId}`);
+            // Redirecionar para a página de sucesso usando window.location
+            window.location.href = `/checkout/success?payment_intent=${data.paymentIntentId}`;
         } catch (error) {
             console.error("Erro no checkout:", error);
             setError(error.message || "Erro ao processar pagamento. Por favor, tente novamente.");
@@ -306,8 +306,11 @@ export default function Checkout() {
     // Verificar se há produtos no carrinho
     useEffect(() => {
         if (!loading && (productList.length === 0 || calcProductCart() === 0)) {
-            toast.error("Adicione produtos ao carrinho antes de finalizar a compra");
-            router.push("/product");
+            // Não redirecionar se estiver na página de sucesso
+            if (!window.location.pathname.includes('/checkout/success')) {
+                toast.error("Adicione produtos ao carrinho antes de finalizar a compra");
+                router.push("/product");
+            }
         }
     }, [productList, calcProductCart, loading, router]);
 
