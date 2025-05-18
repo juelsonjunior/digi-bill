@@ -110,6 +110,9 @@ export const register = async (email, password, name, isAdmin = false) => {
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
     const user = userCredential.user;
 
+    // Fazer logout imediatamente após criar o usuário
+    await signOut(auth);
+
     const userDoc = {
       uid: user.uid,
       email: user.email,
@@ -120,8 +123,6 @@ export const register = async (email, password, name, isAdmin = false) => {
     };
 
     await setDoc(doc(db, "users", user.uid), userDoc);
-
-    await signOut(auth);
 
     return userDoc;
   } catch (error) {
