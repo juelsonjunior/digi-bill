@@ -62,6 +62,14 @@ export default async function handler(req, res) {
     
     if (req.method === 'GET') {
         try {
+            const authHeader = req.headers.authorization;
+            if (!authHeader || !authHeader.startsWith("Bearer ")) {
+                return res.status(401).json({ error: "Não autorizado" });
+            }
+
+            const token = authHeader.split(" ")[1];
+            const isAdmin = req.query.isAdmin === 'true';
+
             // Buscar pedidos ordenados por data
             const ordersQuery = query(
                 collection(db, "orders"),
@@ -69,10 +77,15 @@ export default async function handler(req, res) {
             );
             
             const querySnapshot = await getDocs(ordersQuery);
-            const orders = querySnapshot.docs.map(doc => ({
+            let orders = querySnapshot.docs.map(doc => ({
                 id: doc.id,
                 ...doc.data()
             }));
+
+            // Se não for admin, filtra apenas os pedidos do usuário
+            if (!isAdmin) {
+                orders = orders.filter(order => order.userId === token);
+            }
 
             return res.status(200).json(orders);
         } catch (error) {
