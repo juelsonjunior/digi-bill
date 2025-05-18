@@ -67,10 +67,9 @@ function LoginFormContent() {
           router.push("/");
         }
       } else {
-        const user = await register(formData.email, formData.password, formData.name);
+        await register(formData.email, formData.password, formData.name);
         toast.success(AUTH_MESSAGES.REGISTER_SUCCESS);
-        setIsSignMode(true);
-        setFormData({ email: "", password: "", name: "" });
+        router.push("../login/");
       }
     } catch (error) {
       console.error("Erro no formulário:", error);
