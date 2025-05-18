@@ -91,7 +91,7 @@ export default function OrdersPage() {
                             {orders.map((order) => (
                                 <TableRow key={order.id}>
                                     <TableCell>{formatDate(order.createdAt)}</TableCell>
-                                    <TableCell>R$ {order.total.toFixed(2)}</TableCell>
+                                    <TableCell>{formatPrice(order.total)}</TableCell>
                                     <TableCell>
                                         <span
                                             className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${order.status === "paid"
