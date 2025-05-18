@@ -132,7 +132,7 @@ export const CartProvider = ({ children }) => {
     try {
       await setDoc(doc(db, "cart", user.uid), { products: [] });
       setProductList([]);
-      toast.success("Carrinho limpo com sucesso!");
+      //toast.success("Carrinho limpo com sucesso!");
     } catch (error) {
       console.error("Erro ao limpar o carrinho:", error);
       toast.error("Erro ao limpar o carrinho.");
