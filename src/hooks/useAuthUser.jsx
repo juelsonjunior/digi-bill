@@ -38,16 +38,18 @@ export const useAuthUser = () => {
     console.log("Usuário atualizado:", userWithToken); // Debug
     setUser(userWithToken);
 
-    // Redirecionamento baseado em permissões
-    if (isAdmin) {
-      // Se for admin e estiver tentando acessar área não admin, redireciona para dashboard
-      if (!pathname.startsWith("/dashboard") && pathname !== "/login") {
-        router.push("/dashboard");
-      }
-    } else {
-      // Se não for admin e estiver tentando acessar área admin, redireciona para home
-      if (pathname.startsWith("/dashboard")) {
-        router.push("/");
+    // Redirecionamento baseado em permissões apenas se não estiver na página de login
+    if (pathname !== "/login") {
+      if (isAdmin) {
+        // Se for admin e estiver tentando acessar área não admin, redireciona para dashboard
+        if (!pathname.startsWith("/dashboard")) {
+          router.push("/dashboard");
+        }
+      } else {
+        // Se não for admin e estiver tentando acessar área admin, redireciona para home
+        if (pathname.startsWith("/dashboard")) {
+          router.push("/");
+        }
       }
     }
   };
