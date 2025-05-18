@@ -40,10 +40,12 @@ export const useAuthUser = () => {
 
     // Redirecionamento baseado em permissões
     if (isAdmin) {
-      if (!pathname.startsWith("/dashboard")) {
+      // Se for admin e estiver tentando acessar área não admin, redireciona para dashboard
+      if (!pathname.startsWith("/dashboard") && pathname !== "/login") {
         router.push("/dashboard");
       }
     } else {
+      // Se não for admin e estiver tentando acessar área admin, redireciona para home
       if (pathname.startsWith("/dashboard")) {
         router.push("/");
       }
