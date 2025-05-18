@@ -3,6 +3,8 @@
 import { useState, useEffect } from "react";
 import { Loading } from "@/components/loading";
 import { formatPrice } from "@/utils/productFormatters";
+import { useAuthUser } from "@/hooks/useAuthUser";
+import { useRouter } from "next/navigation";
 import {
     Table,
     TableBody,
@@ -13,27 +15,46 @@ import {
 } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Eye } from "lucide-react";
+import { Eye, ChevronDown } from "lucide-react";
 import {
     Dialog,
     DialogContent,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
+import {
+    DropdownMenu,
+    DropdownMenuCheckboxItem,
+    DropdownMenuContent,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+    flexRender,
+    getCoreRowModel,
+    getFilteredRowModel,
+    getPaginationRowModel,
+    getSortedRowModel,
+    useReactTable,
+} from "@tanstack/react-table";
 
 export default function OrdersPage() {
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const [searchTerm, setSearchTerm] = useState("");
     const [selectedOrder, setSelectedOrder] = useState(null);
     const [openDialog, setOpenDialog] = useState(false);
+    const { user } = useAuthUser();
+    const router = useRouter();
 
     useEffect(() => {
         const fetchOrders = async () => {
             try {
                 setError(null);
-                const response = await fetch("/api/orderApi");
+                const response = await fetch("/api/orderApi?isAdmin=true", {
+                    headers: {
+                        Authorization: `Bearer ${user?.token}`,
+                    },
+                });
 
                 if (!response.ok) {
                     const errorData = await response.json();
@@ -41,7 +62,6 @@ export default function OrdersPage() {
                 }
 
                 const data = await response.json();
-                console.log("Dados recebidos da API:", data);
                 setOrders(data);
             } catch (error) {
                 console.error("Erro ao buscar pedidos:", error);
@@ -51,22 +71,81 @@ export default function OrdersPage() {
             }
         };
 
-        fetchOrders();
-    }, []);
-
-    const filteredOrders = orders.filter(order => {
-        const searchLower = searchTerm.toLowerCase();
-        return (
-            order.userEmail.toLowerCase().includes(searchLower) ||
-            order.status.toLowerCase().includes(searchLower) ||
-            formatPrice(order.total).toLowerCase().includes(searchLower)
-        );
-    });
+        if (user?.isAdmin) {
+            fetchOrders();
+        }
+    }, [user]);
 
     const handleViewOrder = (order) => {
         setSelectedOrder(order);
         setOpenDialog(true);
     };
+
+    const columns = [
+        {
+            accessorKey: "userEmail",
+            header: "Email do Cliente",
+        },
+        {
+            accessorKey: "createdAt",
+            header: "Data",
+            cell: ({ row }) => new Date(row.getValue("createdAt")).toLocaleDateString(),
+        },
+        {
+            accessorKey: "status",
+            header: "Status",
+            cell: ({ row }) => {
+                const status = row.getValue("status");
+                return (
+                    <span className={`px-2 py-1 rounded-full text-xs font-semibold
+                        ${status === 'paid' ? 'bg-green-100 text-green-800' :
+                            status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                                'bg-red-100 text-red-800'}`}>
+                        {status === 'paid' ? 'Pago' :
+                            status === 'pending' ? 'Pendente' : 'Cancelado'}
+                    </span>
+                );
+            },
+        },
+        {
+            accessorKey: "total",
+            header: "Total",
+            cell: ({ row }) => formatPrice(row.getValue("total")),
+        },
+        {
+            id: "actions",
+            header: "Ações",
+            cell: ({ row }) => (
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleViewOrder(row.original)}
+                >
+                    <Eye className="h-4 w-4 mr-2" />
+                    Ver Detalhes
+                </Button>
+            ),
+        },
+    ];
+
+    const [sorting, setSorting] = useState([]);
+    const [columnFilters, setColumnFilters] = useState([]);
+    const [columnVisibility, setColumnVisibility] = useState({});
+    const [rowSelection, setRowSelection] = useState({});
+
+    const table = useReactTable({
+        data: orders,
+        columns,
+        onSortingChange: setSorting,
+        onColumnFiltersChange: setColumnFilters,
+        getCoreRowModel: getCoreRowModel(),
+        getPaginationRowModel: getPaginationRowModel(),
+        getSortedRowModel: getSortedRowModel(),
+        getFilteredRowModel: getFilteredRowModel(),
+        onColumnVisibilityChange: setColumnVisibility,
+        onRowSelectionChange: setRowSelection,
+        state: { sorting, columnFilters, columnVisibility, rowSelection },
+    });
 
     if (loading) {
         return <Loading className="h-screen" size="lg" />;
@@ -84,69 +163,112 @@ export default function OrdersPage() {
     }
 
     return (
-        <div className="container mx-auto px-4 py-8">
-            <div className="flex items-center justify-between mb-6">
-                <h1 className="text-3xl font-bold">Pedidos</h1>
-                <div className="flex items-center gap-4">
-                    <Input
-                        placeholder="Buscar por email..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="max-w-sm"
-                    />
-                </div>
+        <div className="w-full">
+            <div className="flex items-center justify-between py-4">
+                <Input
+                    placeholder="Filtrar por email..."
+                    value={table.getColumn("userEmail")?.getFilterValue() ?? ""}
+                    onChange={(event) =>
+                        table.getColumn("userEmail")?.setFilterValue(event.target.value)
+                    }
+                    className="max-w-sm"
+                />
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="outline">
+                            Colunas <ChevronDown className="ml-2 h-4 w-4" />
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                        {table
+                            .getAllColumns()
+                            .filter((column) => column.getCanHide())
+                            .map((column) => (
+                                <DropdownMenuCheckboxItem
+                                    key={column.id}
+                                    className="capitalize"
+                                    checked={column.getIsVisible()}
+                                    onCheckedChange={(value) =>
+                                        column.toggleVisibility(!!value)
+                                    }
+                                >
+                                    {column.id}
+                                </DropdownMenuCheckboxItem>
+                            ))}
+                    </DropdownMenuContent>
+                </DropdownMenu>
             </div>
-
             <div className="rounded-md border">
                 <Table>
                     <TableHeader>
-                        <TableRow>
-                            <TableHead>Email do Cliente</TableHead>
-                            <TableHead>Data</TableHead>
-                            <TableHead>Status</TableHead>
-                            <TableHead>Total</TableHead>
-                            <TableHead>Ações</TableHead>
-                        </TableRow>
+                        {table.getHeaderGroups().map((headerGroup) => (
+                            <TableRow key={headerGroup.id}>
+                                {headerGroup.headers.map((header) => (
+                                    <TableHead key={header.id}>
+                                        {header.isPlaceholder
+                                            ? null
+                                            : flexRender(
+                                                header.column.columnDef.header,
+                                                header.getContext()
+                                            )}
+                                    </TableHead>
+                                ))}
+                            </TableRow>
+                        ))}
                     </TableHeader>
                     <TableBody>
-                        {filteredOrders.length === 0 ? (
-                            <TableRow>
-                                <TableCell colSpan={5} className="text-center py-4">
-                                    Nenhum pedido encontrado
-                                </TableCell>
-                            </TableRow>
-                        ) : (
-                            filteredOrders.map((order) => (
-                                <TableRow key={order.id}>
-                                    <TableCell>{order.userEmail}</TableCell>
-                                    <TableCell>
-                                        {new Date(order.createdAt).toLocaleDateString()}
-                                    </TableCell>
-                                    <TableCell>
-                                        <span className={`px-2 py-1 rounded-full text-xs font-semibold
-                                            ${order.status === 'paid' ? 'bg-green-100 text-green-800' :
-                                                order.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-                                                    'bg-red-100 text-red-800'}`}>
-                                            {order.status === 'paid' ? 'Pago' :
-                                                order.status === 'pending' ? 'Pendente' : 'Cancelado'}
-                                        </span>
-                                    </TableCell>
-                                    <TableCell>{formatPrice(order.total)}</TableCell>
-                                    <TableCell>
-                                        <Button
-                                            variant="ghost"
-                                            size="sm"
-                                            onClick={() => handleViewOrder(order)}
-                                        >
-                                            <Eye className="h-4 w-4 mr-2" />
-                                            Ver Detalhes
-                                        </Button>
-                                    </TableCell>
+                        {table.getRowModel().rows.length ? (
+                            table.getRowModel().rows.map((row) => (
+                                <TableRow
+                                    key={row.id}
+                                    data-state={row.getIsSelected() && "selected"}
+                                >
+                                    {row.getVisibleCells().map((cell) => (
+                                        <TableCell key={cell.id}>
+                                            {flexRender(
+                                                cell.column.columnDef.cell,
+                                                cell.getContext()
+                                            )}
+                                        </TableCell>
+                                    ))}
                                 </TableRow>
                             ))
+                        ) : (
+                            <TableRow>
+                                <TableCell
+                                    colSpan={columns.length}
+                                    className="h-24 text-center"
+                                >
+                                    Sem resultados.
+                                </TableCell>
+                            </TableRow>
                         )}
                     </TableBody>
                 </Table>
+            </div>
+            <div className="flex items-center justify-end space-x-2 py-4">
+                <div className="flex-1 text-sm text-muted-foreground">
+                    {table.getFilteredSelectedRowModel().rows.length} de{" "}
+                    {table.getFilteredRowModel().rows.length} selecionados.
+                </div>
+                <div className="space-x-2">
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => table.previousPage()}
+                        disabled={!table.getCanPreviousPage()}
+                    >
+                        Anterior
+                    </Button>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => table.nextPage()}
+                        disabled={!table.getCanNextPage()}
+                    >
+                        Próxima
+                    </Button>
+                </div>
             </div>
 
             <Dialog open={openDialog} onOpenChange={setOpenDialog}>
