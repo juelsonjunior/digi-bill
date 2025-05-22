@@ -181,7 +181,7 @@ function MyDashboard() {
       try {
         // Buscar usuários
         const usersSnapshot = await getDocs(collection(db, "users"));
-        const totalUsers = usersSnapshot.size;
+        const totalUsers = usersSnapshot.docs.filter(doc => !doc.data().isAdmin).length;
 
         // Buscar produtos
         const productsSnapshot = await getDocs(collection(db, "products"));
