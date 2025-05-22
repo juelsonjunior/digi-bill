@@ -35,9 +35,7 @@ export function Footer() {
             <span className="text-orange-500">D</span>igiBill
           </h4>
           <p className="text-sm text-gray-500">
-            Lorem ipsum dolor sit amet consectetur adipisicing elit. Eaque,
-            quasi voluptate possimus iure, incidunt hic sapiente itaque sed
-            amet, cumque laborum quis.
+            Bem-vindo à nossa loja! Aqui, você encontra os melhores produtos com qualidade garantida.
           </p>
         </div>
         <div className="flex flex-col gap-4">

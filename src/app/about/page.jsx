@@ -73,7 +73,7 @@ export default function About() {
         {/* Imagem */}
         <div className="flex-1 max-w-[300px]">
           <Image
-            src="https://fakeimg.pl/300x300/"
+            src="/about.jpg"
             alt="Imagem representativa da loja"
             width={300}
             height={300}
