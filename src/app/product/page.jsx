@@ -41,8 +41,8 @@ export default function AllProducts() {
           <SelectContent>
             <SelectItem value="all">Todas as categorias</SelectItem>
             {categories.map((category) => (
-              <SelectItem key={category} value={category}>
-                {category}
+              <SelectItem key={category.id} value={category.id}>
+                {category.name}
               </SelectItem>
             ))}
           </SelectContent>

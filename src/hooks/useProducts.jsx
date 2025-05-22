@@ -2,6 +2,8 @@
 import { toast } from "sonner";
 import { useEffect, useState } from "react";
 import { getAllProducts } from "@/service/db";
+import { collection, getDocs } from "firebase/firestore";
+import { db } from "@/service/firebase";
 
 export function useProducts({ qtdProducts = 5, category = null }) {
   const [products, setproducts] = useState([]);
@@ -10,6 +12,21 @@ export function useProducts({ qtdProducts = 5, category = null }) {
   const [currentPage, setCurrentPage] = useState(0);
   const [hasNext, setHasNext] = useState(true);
   const [categories, setCategories] = useState([]);
+
+  const fetchCategories = async () => {
+    try {
+      const categoriesRef = collection(db, "categories");
+      const querySnapshot = await getDocs(categoriesRef);
+      const categoriesList = querySnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      }));
+      setCategories(categoriesList);
+    } catch (error) {
+      console.error("Erro ao buscar categorias:", error);
+      toast.error("Erro ao carregar categorias");
+    }
+  };
 
   const fetchProducts = async (pageIndex = 0) => {
     setloading(true);
@@ -24,10 +41,6 @@ export function useProducts({ qtdProducts = 5, category = null }) {
 
       setproducts(filteredProducts);
       setHasNext(filteredProducts.length === qtdProducts ? !!res.lastDoc : false);
-
-      // Extrai categorias únicas dos produtos
-      const uniqueCategories = [...new Set(res.products.map(product => product.category))];
-      setCategories(uniqueCategories);
 
       setLastDocStack((prev) => {
         const newStack = [...prev];
@@ -45,6 +58,7 @@ export function useProducts({ qtdProducts = 5, category = null }) {
 
   useEffect(() => {
     fetchProducts(currentPage);
+    fetchCategories();
   }, [currentPage, qtdProducts, category]);
 
   const nextPage = () => {
