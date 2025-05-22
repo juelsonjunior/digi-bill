@@ -47,6 +47,14 @@ export default function Config() {
     ]);
     const [loading, setLoading] = useState(false);
 
+    const [adsData, setAdsData] = useState({
+        title: "",
+        subtitle: "",
+        image: "",
+    });
+
+    const [hasExistingAds, setHasExistingAds] = useState(false);
+
     const formatPhoneNumber = (value) => {
         // Remove todos os caracteres não numéricos
         const numbers = value.replace(/\D/g, "");
@@ -142,6 +150,7 @@ export default function Config() {
 
     useEffect(() => {
         loadConfigData();
+        loadAdsData();
     }, []);
 
     const loadConfigData = async () => {
@@ -181,6 +190,19 @@ export default function Config() {
         } catch (error) {
             console.error("Erro ao carregar configurações:", error);
             toast.error("Erro ao carregar configurações");
+        }
+    };
+
+    const loadAdsData = async () => {
+        try {
+            const adsRef = doc(db, "config", "ads");
+            const adsSnap = await getDoc(adsRef);
+            if (adsSnap.exists()) {
+                setAdsData(adsSnap.data());
+            }
+        } catch (error) {
+            console.error("Erro ao carregar dados do anúncio:", error);
+            toast.error("Erro ao carregar dados do anúncio");
         }
     };
 
@@ -321,6 +343,74 @@ export default function Config() {
         }
     };
 
+    const handleAdsImageUpload = async (file) => {
+        if (!file) return;
+
+        try {
+            setLoading(true);
+            toast.loading("Enviando imagem...", { id: "ads-upload" });
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            const response = await axios.post('/api/upload?type=ads', formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                },
+            });
+
+            if (response.data.fileName) {
+                setAdsData({
+                    ...adsData,
+                    image: response.data.fileName,
+                });
+                toast.success("Imagem enviada com sucesso!", { id: "ads-upload" });
+            } else {
+                throw new Error('Nome do arquivo não recebido');
+            }
+        } catch (error) {
+            console.error("Erro ao fazer upload da imagem:", error);
+            toast.error("Erro ao fazer upload da imagem", { id: "ads-upload" });
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleRemoveAdsImage = async () => {
+        try {
+            setLoading(true);
+            setAdsData({
+                ...adsData,
+                image: "",
+            });
+            toast.success("Imagem removida com sucesso!");
+        } catch (error) {
+            console.error("Erro ao remover imagem:", error);
+            toast.error("Erro ao remover imagem");
+            setAdsData(adsData);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleAdsSave = async () => {
+        setLoading(true);
+        try {
+            const adsRef = doc(db, "config", "ads");
+            await setDoc(adsRef, {
+                ...adsData,
+                updatedAt: serverTimestamp(),
+            });
+
+            toast.success("Dados atualizados com sucesso!");
+        } catch (error) {
+            console.error("Erro ao atualizar anúncio:", error);
+            toast.error("Erro ao atualizar dados de anúncio");
+        } finally {
+            setLoading(false);
+        }
+    };
+
     return (
         <div className="p-6">
             <h1 className="text-2xl font-bold mb-6">Configurações</h1>
@@ -329,6 +419,7 @@ export default function Config() {
                 <TabsList className="mb-4">
                     <TabsTrigger value="contact">Contatos</TabsTrigger>
                     <TabsTrigger value="carousel">Carrossel</TabsTrigger>
+                    <TabsTrigger value="ads">Anúncios</TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="contact">
@@ -494,6 +585,59 @@ export default function Config() {
                                 className="w-full"
                             >
                                 {loading ? "Salvando..." : "Salvar Carrossel"}
+                            </Button>
+                        </CardContent>
+                    </Card>
+                </TabsContent>
+
+                <TabsContent value="ads">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Editar Anúncio</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="ads-title">Título</Label>
+                                <Input
+                                    id="ads-title"
+                                    value={adsData.title}
+                                    onChange={(e) =>
+                                        setAdsData({ ...adsData, title: e.target.value })
+                                    }
+                                />
+                            </div>
+
+                            <div className="space-y-2">
+                                <Label htmlFor="ads-subtitle">Subtítulo</Label>
+                                <Input
+                                    id="ads-subtitle"
+                                    value={adsData.subtitle}
+                                    onChange={(e) =>
+                                        setAdsData({ ...adsData, subtitle: e.target.value })
+                                    }
+                                />
+                            </div>
+
+                            <div className="space-y-2">
+                                <Label>Imagem do Anúncio</Label>
+                                <div className="relative w-full h-48">
+                                    {adsData.image && (
+                                        <Image
+                                            src={`/ads/${adsData.image}`}
+                                            alt="Anúncio"
+                                            fill
+                                            className="object-cover rounded-lg"
+                                        />
+                                    )}
+                                </div>
+                            </div>
+
+                            <Button
+                                onClick={handleAdsSave}
+                                disabled={loading}
+                                className="w-full"
+                            >
+                                {loading ? "Salvando..." : "Atualizar Anúncio"}
                             </Button>
                         </CardContent>
                     </Card>
