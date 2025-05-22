@@ -78,15 +78,15 @@ export const CartProvider = ({ children }) => {
       let newList;
 
       if (existingProduct) {
-        toast.success("Foi adicionada mais uma unidade ao produto.");
         newList = prevList.map((p) =>
           p.title === productData.title
             ? { ...p, quantity: p.quantity + 1, subtotal: (p.price || 0) * (p.quantity + 1) }
             : p
         );
+        toast.success("Foi adicionada mais uma unidade ao produto.");
       } else {
-        toast.success("Produto adicionado ao carrinho.");
         newList = [...prevList, { ...productData, quantity: 1, subtotal: productData.price }];
+        toast.success("Produto adicionado ao carrinho.");
       }
 
       saveProductInFb(newList);

@@ -74,10 +74,16 @@ export function DetailsProduct({ product }) {
   }, [localProduct?.category]);
 
   const addCart = (typeButton) => {
-    if (!productData) return toast.error("Erro ao inserir produto no carrinho");
-    if (!user) return toast.error("Faça login");
+    if (!localProduct) {
+      toast.error("Erro ao inserir produto no carrinho");
+      return;
+    }
+    if (!user) {
+      toast.error("Faça login");
+      return;
+    }
 
-    addProductCart(productData);
+    addProductCart(localProduct);
     if (typeButton === "buyNow") router.push("/cart");
   };
 
