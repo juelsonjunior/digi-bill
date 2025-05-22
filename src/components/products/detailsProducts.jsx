@@ -11,8 +11,7 @@ import { useContext, useState, useEffect } from "react";
 import { toast } from "sonner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ImageIcon } from "lucide-react";
-import axios from 'axios';
-import { doc, updateDoc } from "firebase/firestore";
+import { doc, updateDoc, collection, getDocs } from "firebase/firestore";
 import { db } from "@/service/firebase";
 
 export function DetailsProduct({ product }) {
@@ -59,12 +58,16 @@ export function DetailsProduct({ product }) {
   useEffect(() => {
     const fetchCategoryName = async () => {
       try {
-        const response = await axios.get('/api/categories');
-        const category = response.data.find(cat => cat.id === localProduct?.category);
+        const categoriesRef = collection(db, "categories");
+        const querySnapshot = await getDocs(categoriesRef);
+        const category = querySnapshot.docs
+          .map(doc => ({ id: doc.id, ...doc.data() }))
+          .find(cat => cat.id === localProduct?.category);
         setCategoryName(category ? category.name : "Categoria não encontrada");
       } catch (error) {
         console.error("Erro ao buscar categoria:", error);
         setCategoryName("Erro ao carregar categoria");
+        toast.error("Erro ao carregar categoria");
       }
     };
 
