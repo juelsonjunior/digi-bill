@@ -21,11 +21,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { Eye } from "lucide-react";
 import { formatPrice } from "@/utils/productFormatters";
+import { Loading } from "@/components/loading";
 
 export default function OrdersPage() {
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
-    const { user } = useAuthUser();
+    const { user, loading: userLoading } = useAuthUser();
     const router = useRouter();
 
     const formatDate = (dateString) => {
@@ -40,18 +41,20 @@ export default function OrdersPage() {
     };
 
     useEffect(() => {
-        if (!user) {
-            router.push('/');
-            return;
-        }
-
         const fetchOrders = async () => {
+            if (!user?.token) return;
+
             try {
                 const response = await fetch("/api/orderApi", {
                     headers: {
-                        Authorization: `Bearer ${user?.token}`,
+                        Authorization: `Bearer ${user.token}`,
                     },
                 });
+
+                if (!response.ok) {
+                    throw new Error('Erro ao buscar pedidos');
+                }
+
                 const data = await response.json();
                 setOrders(data);
             } catch (error) {
@@ -61,19 +64,21 @@ export default function OrdersPage() {
             }
         };
 
-        fetchOrders();
-    }, [user, router]);
+        if (!userLoading) {
+            if (!user) {
+                router.push('/login?callbackUrl=/orders');
+            } else {
+                fetchOrders();
+            }
+        }
+    }, [user, userLoading, router]);
+
+    if (userLoading || loading) {
+        return <Loading className="h-screen" size="lg" />;
+    }
 
     if (!user) {
         return null;
-    }
-
-    if (loading) {
-        return (
-            <div className="flex justify-center items-center min-h-screen">
-                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
-            </div>
-        );
     }
 
     return (
@@ -174,22 +179,16 @@ export default function OrdersPage() {
                                                             {order.address ? (
                                                                 <>
                                                                     <p className="flex items-center gap-2">
-                                                                        <span className="text-gray-500 min-w-[80px]">Endereço:</span>
-                                                                        <span>{order.address.street}, {order.address.number}</span>
+                                                                        <span className="text-gray-500 min-w-[80px]">Bairro:</span>
+                                                                        <span>{order.address.street}</span>
                                                                     </p>
-                                                                    {order.address.complement && (
-                                                                        <p className="flex items-center gap-2">
-                                                                            <span className="text-gray-500 min-w-[80px]">Complemento:</span>
-                                                                            <span>{order.address.complement}</span>
-                                                                        </p>
-                                                                    )}
                                                                     <p className="flex items-center gap-2">
                                                                         <span className="text-gray-500 min-w-[80px]">Cidade:</span>
                                                                         <span>{order.address.city}</span>
                                                                     </p>
                                                                     <p className="flex items-center gap-2">
-                                                                        <span className="text-gray-500 min-w-[80px]">CEP:</span>
-                                                                        <span>{order.address.postalCode}</span>
+                                                                        <span className="text-gray-500 min-w-[80px]">Telefone:</span>
+                                                                        <span>{order.address.phone}</span>
                                                                     </p>
                                                                 </>
                                                             ) : (

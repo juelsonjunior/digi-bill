@@ -14,6 +14,8 @@ import { useAuthUser } from "@/hooks/useAuthUser";
 import { useRouter } from "next/navigation";
 import { Loading } from "@/components/loading";
 import { toast } from "sonner";
+import { doc, getDoc } from "firebase/firestore";
+import { db } from "@/service/firebase";
 
 // Substitua pela sua chave pública do Stripe
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY);
@@ -31,8 +33,41 @@ const CheckoutForm = () => {
         email: "",
         address: "",
         city: "",
-        postalCode: "",
+        phone: "",
     });
+    const [userAddresses, setUserAddresses] = useState([]);
+    const [selectedAddress, setSelectedAddress] = useState(null);
+
+    // Carregar endereços do usuário
+    useEffect(() => {
+        const loadUserAddresses = async () => {
+            if (user?.uid) {
+                try {
+                    const addressRef = doc(db, "addresses", user.uid);
+                    const addressSnap = await getDoc(addressRef);
+
+                    if (addressSnap.exists()) {
+                        const addressData = addressSnap.data();
+                        setUserAddresses([addressData]);
+                        setSelectedAddress(addressData);
+
+                        // Preencher o formData com o endereço selecionado
+                        setFormData(prev => ({
+                            ...prev,
+                            address: addressData.neighborhood || "",
+                            city: addressData.city || "",
+                            phone: addressData.phone || "",
+                        }));
+                    }
+                } catch (error) {
+                    console.error("Erro ao carregar endereços:", error);
+                    toast.error("Erro ao carregar endereços");
+                }
+            }
+        };
+
+        loadUserAddresses();
+    }, [user?.uid]);
 
     // Verificar se há produtos no carrinho
     useEffect(() => {
@@ -101,7 +136,7 @@ const CheckoutForm = () => {
                     address: {
                         line1: formData.address,
                         city: formData.city,
-                        postal_code: formData.postalCode,
+                        phone: formData.phone,
                     },
                 },
             });
@@ -126,7 +161,7 @@ const CheckoutForm = () => {
                     address: {
                         street: formData.address,
                         city: formData.city,
-                        postalCode: formData.postalCode,
+                        phone: formData.phone,
                     },
                     userEmail: user.email
                 }),
@@ -158,6 +193,16 @@ const CheckoutForm = () => {
             ...formData,
             [e.target.name]: e.target.value,
         });
+    };
+
+    const handleAddressChange = (address) => {
+        setSelectedAddress(address);
+        setFormData(prev => ({
+            ...prev,
+            address: address.neighborhood || "",
+            city: address.city || "",
+            phone: address.phone || "",
+        }));
     };
 
     if (loading) {
@@ -205,41 +250,28 @@ const CheckoutForm = () => {
             <div className="mb-6">
                 <h2 className="text-2xl font-bold mb-4">Endereço</h2>
                 <div className="grid grid-cols-1 gap-4">
-                    <div>
-                        <label className="block mb-2">Endereço</label>
-                        <input
-                            type="text"
-                            name="address"
-                            value={formData.address}
-                            onChange={handleInputChange}
-                            className="w-full p-2 border rounded"
-                            required
-                        />
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
+                    {userAddresses.length > 0 ? (
                         <div>
-                            <label className="block mb-2">Cidade</label>
-                            <input
-                                type="text"
-                                name="city"
-                                value={formData.city}
-                                onChange={handleInputChange}
+                            <label className="block mb-2">Selecione seu endereço</label>
+                            <select
+                                value={selectedAddress ? JSON.stringify(selectedAddress) : ""}
+                                onChange={(e) => handleAddressChange(JSON.parse(e.target.value))}
                                 className="w-full p-2 border rounded"
                                 required
-                            />
+                            >
+                                <option value="">Selecione um endereço</option>
+                                {userAddresses.map((address, index) => (
+                                    <option key={index} value={JSON.stringify(address)}>
+                                        {address.neighborhood}, {address.city}
+                                    </option>
+                                ))}
+                            </select>
                         </div>
-                        <div>
-                            <label className="block mb-2">CEP</label>
-                            <input
-                                type="text"
-                                name="postalCode"
-                                value={formData.postalCode}
-                                onChange={handleInputChange}
-                                className="w-full p-2 border rounded"
-                                required
-                            />
+                    ) : (
+                        <div className="text-red-500">
+                            Você precisa cadastrar um endereço no seu perfil antes de finalizar a compra.
                         </div>
-                    </div>
+                    )}
                 </div>
             </div>
 
