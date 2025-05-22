@@ -350,7 +350,7 @@ export default function OrdersPage() {
                             <div className="grid grid-cols-2 gap-4 bg-slate-50/10 p-4 rounded-lg">
                                 <div>
                                     <h4 className="text-sm font-medium text-gray-500 mb-2">Método de Pagamento</h4>
-                                    <p>Cartão de Crédito</p>
+                                    <p>Cartão Visa</p>
                                 </div>
                                 <div>
                                     <h4 className="text-sm font-medium text-gray-500 mb-2">Email</h4>
