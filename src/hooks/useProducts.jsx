@@ -3,21 +3,31 @@ import { toast } from "sonner";
 import { useEffect, useState } from "react";
 import { getAllProducts } from "@/service/db";
 
-export function useProducts({ qtdProducts = 5 }) {
+export function useProducts({ qtdProducts = 5, category = null }) {
   const [products, setproducts] = useState([]);
   const [loading, setloading] = useState(true);
   const [lastDocStack, setLastDocStack] = useState([]);
   const [currentPage, setCurrentPage] = useState(0);
   const [hasNext, setHasNext] = useState(true);
+  const [categories, setCategories] = useState([]);
 
   const fetchProducts = async (pageIndex = 0) => {
     setloading(true);
     try {
       const lastDoc = pageIndex === 0 ? null : lastDocStack[pageIndex - 1];
-      const res = await getAllProducts(qtdProducts, lastDoc);
+      const res = await getAllProducts(qtdProducts, lastDoc, category);
 
-      setproducts(res.products);
-      setHasNext(res.products.length === qtdProducts ? !!res.lastDoc : false);
+      // Filtra os produtos por categoria se uma categoria estiver selecionada
+      const filteredProducts = category
+        ? res.products.filter(product => product.category === category)
+        : res.products;
+
+      setproducts(filteredProducts);
+      setHasNext(filteredProducts.length === qtdProducts ? !!res.lastDoc : false);
+
+      // Extrai categorias únicas dos produtos
+      const uniqueCategories = [...new Set(res.products.map(product => product.category))];
+      setCategories(uniqueCategories);
 
       setLastDocStack((prev) => {
         const newStack = [...prev];
@@ -35,7 +45,7 @@ export function useProducts({ qtdProducts = 5 }) {
 
   useEffect(() => {
     fetchProducts(currentPage);
-  }, [currentPage, qtdProducts]);
+  }, [currentPage, qtdProducts, category]);
 
   const nextPage = () => {
     if (hasNext) setCurrentPage((prev) => prev + 1);
@@ -51,6 +61,7 @@ export function useProducts({ qtdProducts = 5 }) {
     setCurrentPage(0);
     fetchProducts(0);
   };
+
   return {
     products,
     loading,
@@ -59,5 +70,6 @@ export function useProducts({ qtdProducts = 5 }) {
     currentPage,
     hasNext,
     resetPagination,
+    categories,
   };
 }

@@ -11,14 +11,44 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
+import { useState } from "react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export default function AllProducts() {
-  const { loading, products, nextPage, prevPage, currentPage, hasNext } =
-    useProducts({ qtdProducts: 8 });
+  const [selectedCategory, setSelectedCategory] = useState(null);
+  const { loading, products, nextPage, prevPage, currentPage, hasNext, categories } =
+    useProducts({ qtdProducts: 8, category: selectedCategory });
+
+  const handleCategoryChange = (value) => {
+    setSelectedCategory(value === "all" ? null : value);
+  };
 
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-3xl font-bold text-center">Todos produtos</h1>
+
+      <div className="flex justify-center">
+        <Select onValueChange={handleCategoryChange} value={selectedCategory || "all"}>
+          <SelectTrigger className="w-[200px]">
+            <SelectValue placeholder="Selecione uma categoria" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Todas as categorias</SelectItem>
+            {categories.map((category) => (
+              <SelectItem key={category} value={category}>
+                {category}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
       {loading && products.length === 0 ? (
         <SkeletonProducts />
       ) : (

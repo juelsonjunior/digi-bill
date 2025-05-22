@@ -12,7 +12,7 @@ import {
   startAfter,
 } from "firebase/firestore";
 
-export const getAllProducts = async (qtdProducts = 5, lastDoc = null) => {
+export const getAllProducts = async (qtdProducts = 5, lastDoc = null, category = null) => {
   try {
     const productCollection = collection(db, "products");
     let q = query(
