@@ -19,6 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
 
 export default function AllProducts() {
   const [selectedCategory, setSelectedCategory] = useState(null);
@@ -38,7 +39,7 @@ export default function AllProducts() {
           <SelectTrigger className="w-[200px]">
             <SelectValue placeholder="Selecione uma categoria" />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="max-h-[300px] overflow-y-auto">
             <SelectItem value="all">Todas as categorias</SelectItem>
             {categories.map((category) => (
               <SelectItem key={category.id} value={category.id}>
@@ -51,11 +52,24 @@ export default function AllProducts() {
 
       {loading && products.length === 0 ? (
         <SkeletonProducts />
-      ) : (
+      ) : products.length > 0 ? (
         <div className="grid grid-cols-1 place-items-center md:place-items-start sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
           {products.map((product) => (
             <Products key={product.id} product={product} />
           ))}
+        </div>
+      ) : (
+        <div className="flex flex-col items-center justify-center gap-4 py-8">
+          <p className="text-lg text-gray-600 dark:text-gray-300">
+            Nenhum produto encontrado nesta categoria
+          </p>
+          <Button
+            variant="outline"
+            onClick={() => setSelectedCategory(null)}
+            className="rounded-full"
+          >
+            Ver todas as categorias
+          </Button>
         </div>
       )}
       <Pagination>
