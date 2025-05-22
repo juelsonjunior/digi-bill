@@ -388,7 +388,7 @@ export default function UserPage() {
           className="max-w-sm"
         />
         <div className="flex items-center gap-2">
-          <Button onClick={handleNewUser}>
+          <Button onClick={handleNewUser} disabled className="invisible">
             <Plus className="mr-2 h-4 w-4" />
             Novo Usuário
           </Button>
