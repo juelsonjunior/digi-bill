@@ -32,26 +32,15 @@ ChartJS.register(
 );
 
 function StatisticCard(props) {
-  const { title, value, trend, percentage, description } = props;
+  const { title, value, description } = props;
   return (
     <Card>
       <CardHeader className="space-y-2">
         <CardTitle className="text-sm font-medium">{title}</CardTitle>
         <div className="text-2xl font-bold">{value}</div>
       </CardHeader>
-      <CardContent className="grid grid-cols-2 gap-4">
-        <div className="flex items-center text-xs text-muted-foreground">
-          {trend === "up" && <ArrowUpRight className="mr-1 h-3 w-3 text-green-500" />}
-          {trend === "down" && <ArrowDownRight className="mr-1 h-3 w-3 text-red-500" />}
-          {trend === "steady" && <div className="mr-1 h-3 w-3" />}
-          <span>{trend === "up" ? "Aumentando" : trend === "down" ? "Diminuindo" : "Estável"} este mês</span>
-        </div>
-        <div className="text-right text-xs text-muted-foreground">
-          {trend === "up" && <span className="text-green-500">+</span>}
-          {trend === "down" && <span className="text-red-500">-</span>}
-          <span>{percentage}</span>
-        </div>
-        <div className="col-span-2 text-xs text-muted-foreground">{description}</div>
+      <CardContent>
+        <div className="text-xs text-muted-foreground">{description}</div>
       </CardContent>
     </Card>
   );
@@ -64,29 +53,21 @@ function StatisticsOverview(props) {
       <StatisticCard
         title="Clientes"
         value={clientes.value}
-        trend={clientes.trend}
-        percentage={clientes.percentage}
         description={clientes.description}
       />
       <StatisticCard
         title="Pedidos"
         value={pedidos.value}
-        trend={pedidos.trend}
-        percentage={pedidos.percentage}
         description={pedidos.description}
       />
       <StatisticCard
         title="Produtos"
         value={produtos.value}
-        trend={produtos.trend}
-        percentage={produtos.percentage}
         description={produtos.description}
       />
       <StatisticCard
         title="Visitantes"
         value={visitantes.value}
-        trend={visitantes.trend}
-        percentage={visitantes.percentage}
         description={visitantes.description}
       />
     </div>
@@ -178,26 +159,18 @@ function MyDashboard() {
   const [dashboardData, setDashboardData] = useState({
     clientesData: {
       value: "0",
-      percentage: "0%",
-      trend: "steady",
       description: "Total de clientes cadastrados",
     },
     pedidosData: {
       value: "0",
-      percentage: "0%",
-      trend: "steady",
       description: "Total de pedidos realizados",
     },
     produtosData: {
       value: "0",
-      percentage: "0%",
-      trend: "steady",
       description: "Produtos ativos no catálogo",
     },
     visitantesData: {
       value: "0",
-      percentage: "0%",
-      trend: "steady",
       description: "Visitantes do site",
     },
     visitorsChartData: null,
@@ -213,6 +186,10 @@ function MyDashboard() {
         // Buscar produtos
         const productsSnapshot = await getDocs(collection(db, "products"));
         const totalProducts = productsSnapshot.size;
+
+        // Buscar pedidos
+        const ordersSnapshot = await getDocs(collection(db, "orders"));
+        const totalOrders = ordersSnapshot.size;
 
         // Buscar estatísticas de visitantes
         const visitorStats = await getVisitorStats();
@@ -243,45 +220,21 @@ function MyDashboard() {
           ],
         };
 
-        // Calcular tendências
-        const calculateTrend = (current, previous) => {
-          if (!previous) return "steady";
-          const diff = ((current - previous) / previous) * 100;
-          if (diff > 5) return "up";
-          if (diff < -5) return "down";
-          return "steady";
-        };
-
-        // Calcular porcentagem de mudança
-        const calculatePercentage = (current, previous) => {
-          if (!previous) return "0%";
-          const diff = ((current - previous) / previous) * 100;
-          return `${diff > 0 ? "+" : ""}${diff.toFixed(1)}%`;
-        };
-
         setDashboardData({
           clientesData: {
             value: totalUsers.toString(),
-            percentage: "0%",
-            trend: "steady",
             description: "Total de clientes cadastrados",
           },
           pedidosData: {
-            value: "0",
-            percentage: "0%",
-            trend: "steady",
+            value: totalOrders.toString(),
             description: "Total de pedidos realizados",
           },
           produtosData: {
             value: totalProducts.toString(),
-            percentage: "0%",
-            trend: "steady",
             description: "Produtos ativos no catálogo",
           },
           visitantesData: {
             value: totalVisits.toString(),
-            percentage: "0%",
-            trend: "steady",
             description: "Visitantes do site",
           },
           visitorsChartData: chartData,
