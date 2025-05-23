@@ -321,7 +321,7 @@ const CheckoutForm = () => {
 
             <button
                 type="submit"
-                disabled={!stripe || processing || productList.length === 0 || calcProductCart() === 0}
+                disabled={!stripe || processing || productList.length === 0 || calcProductCart() === 0 || userAddresses.length === 0}
                 className="w-full bg-orange-500 text-white py-3 rounded-lg disabled:opacity-50 disabled:cursor-progress"
             >
                 {processing ? "Processando..." : "Finalizar Pagamento"}
