@@ -3,6 +3,7 @@
 import { useState, Suspense, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import ReCAPTCHA from "react-google-recaptcha";
 import {
   login,
   loginWithGoogle,
@@ -23,6 +24,7 @@ function LoginFormContent() {
   const [formData, setFormData] = useState({ email: "", password: "", name: "" });
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [captchaValue, setCaptchaValue] = useState(null);
   const router = useRouter();
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl");
@@ -47,6 +49,36 @@ function LoginFormContent() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // Validações antes de enviar
+    const errors = {};
+
+    if (!formData.email) {
+      errors.email = "O email é obrigatório";
+    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
+      errors.email = "Por favor, insira um endereço de email válido (exemplo: usuario@email.com)";
+    }
+
+    if (!isResendPasswordMode && !formData.password) {
+      errors.password = "A senha é obrigatória";
+    } else if (!isResendPasswordMode && formData.password.length < 6) {
+      errors.password = "A senha deve ter pelo menos 6 caracteres para maior segurança";
+    }
+
+    if (!isSignMode && !formData.name) {
+      errors.name = "O nome é obrigatório";
+    }
+
+    if (Object.keys(errors).length > 0) {
+      Object.values(errors).forEach(error => toast.error(error));
+      return;
+    }
+
+    if (isSignMode && !captchaValue) {
+      toast.error("Por favor, complete a verificação do reCAPTCHA");
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -56,7 +88,7 @@ function LoginFormContent() {
         setFormData({ email: "" });
         setIsResendPasswordMode(false);
       } else if (isSignMode) {
-        const user = await login(formData.email, formData.password);
+        const user = await login(formData.email, formData.password, captchaValue);
         toast.success(AUTH_MESSAGES.LOGIN_SUCCESS);
 
         if (user.isAdmin) {
@@ -185,6 +217,18 @@ function LoginFormContent() {
               </div>
             </div>
           </>
+        )}
+
+        {!isResendPasswordMode && isSignMode && (
+          <div className="flex justify-center">
+            <ReCAPTCHA
+              sitekey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY}
+              onChange={(value) => setCaptchaValue(value)}
+              theme="light"
+              size="normal"
+              type="image"
+            />
+          </div>
         )}
 
         <Button type="submit" className="w-full" disabled={loading}>
