@@ -19,6 +19,10 @@ import {
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { formatPrice } from '@/utils/productFormatters';
+import { Button } from "@/components/ui/button";
+import { Download } from "lucide-react";
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 
 const SalesReport = () => {
     const { user, loading: authLoading } = useAuthUser();
@@ -56,6 +60,53 @@ const SalesReport = () => {
     const totalVendas = orders.reduce((acc, order) => acc + order.total, 0);
     const totalPedidos = orders.length;
 
+    const generatePDF = () => {
+        const doc = new jsPDF();
+
+        // Título do relatório
+        doc.setFontSize(20);
+        doc.text('Relatório de Vendas', 14, 20);
+
+        // Data de geração
+        doc.setFontSize(12);
+        doc.text(`Gerado em: ${format(new Date(), 'dd/MM/yyyy HH:mm', { locale: ptBR })}`, 14, 30);
+
+        // Resumo
+        doc.setFontSize(14);
+        doc.text('Resumo', 14, 40);
+        doc.setFontSize(12);
+        doc.text(`Total de Vendas: ${formatPrice(totalVendas)}`, 14, 50);
+        doc.text(`Total de Pedidos: ${totalPedidos}`, 14, 60);
+
+        // Tabela de pedidos
+        const tableColumn = ["Data", "Cliente", "Status", "Total"];
+        const tableRows = orders.map(order => [
+            format(new Date(order.createdAt), 'dd/MM/yyyy HH:mm', { locale: ptBR }),
+            order.userEmail,
+            order.status === 'paid' ? 'Pago' : 'Pendente',
+            formatPrice(order.total)
+        ]);
+
+        autoTable(doc, {
+            head: [tableColumn],
+            body: tableRows,
+            startY: 70,
+            theme: 'grid',
+            styles: {
+                fontSize: 10,
+                cellPadding: 3,
+            },
+            headStyles: {
+                fillColor: [41, 128, 185],
+                textColor: 255,
+                fontStyle: 'bold',
+            },
+        });
+
+        // Salvar o PDF
+        doc.save('relatorio-vendas.pdf');
+    };
+
     if (authLoading || loading) {
         return <div className="p-8">Carregando...</div>;
     }
@@ -70,7 +121,13 @@ const SalesReport = () => {
 
     return (
         <div className="p-8">
-            <h1 className="text-2xl font-bold mb-6">Relatório de Vendas</h1>
+            <div className="flex justify-between items-center mb-6">
+                <h1 className="text-2xl font-bold">Relatório de Vendas</h1>
+                <Button onClick={generatePDF} className="flex items-center gap-2">
+                    <Download className="w-4 h-4" />
+                    Baixar PDF
+                </Button>
+            </div>
 
             <div className="grid gap-4 md:grid-cols-2 mb-6">
                 <Card>
