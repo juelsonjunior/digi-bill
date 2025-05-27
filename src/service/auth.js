@@ -53,11 +53,38 @@ const validatePassword = (password) => {
   }
 };
 
+// Função para verificar o reCAPTCHA
+const verifyRecaptcha = async (token) => {
+  try {
+    const response = await fetch("/api/verify-recaptcha", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ token }),
+    });
+
+    const data = await response.json();
+    
+    if (!response.ok) {
+      throw new Error(data.error || "Falha na verificação do reCAPTCHA");
+    }
+
+    return data.success;
+  } catch (error) {
+    console.error("Erro na verificação do reCAPTCHA:", error);
+    throw new Error("Erro na verificação do reCAPTCHA");
+  }
+};
+
 // Funções principais
-export const login = async (email, password) => {
+export const login = async (email, password, recaptchaToken) => {
   try {
     validateEmail(email);
     validatePassword(password);
+
+    // Verificar o reCAPTCHA apenas no login
+    await verifyRecaptcha(recaptchaToken);
 
     const credentialUser = await signInWithEmailAndPassword(auth, email, password);
     const user = credentialUser.user;
@@ -102,40 +129,27 @@ export const loginWithGoogle = async () => {
   }
 };
 
-export const register = async (email, password, name, isAdmin = false) => {
+export const register = async (email, password, name) => {
   try {
     validateEmail(email);
     validatePassword(password);
-    if (!name) throw new Error("O nome é obrigatório");
 
-    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-    const user = userCredential.user;
-
-    // Fazer logout imediatamente após criar o usuário
+    const credentialUser = await createUserWithEmailAndPassword(auth, email, password);
+    const user = credentialUser.user;
     await signOut(auth);
 
-    const userDoc = {
+    await setDoc(doc(db, "users", user.uid), {
       uid: user.uid,
       email: user.email,
-      name,
-      isAdmin: Boolean(isAdmin),
+      name: name || "Usuário",
+      isAdmin: false,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp()
-    };
+    });
 
-    await setDoc(doc(db, "users", user.uid), userDoc);
-
-    // Enviar email de boas-vindas
-    try {
-      await sendWelcomeEmail(email, name);
-    } catch (emailError) {
-      console.error("Erro ao enviar email de boas-vindas:", emailError);
-      // Não interrompe o fluxo de registro se o email falhar
-    }
-
-    return userDoc;
+    await sendWelcomeEmail(email, name);
+    return user;
   } catch (error) {
-    console.error("Erro no registro:", error);
     throw new Error(getErrorMessage(error.code));
   }
 };
