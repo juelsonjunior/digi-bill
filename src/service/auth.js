@@ -9,6 +9,7 @@ import {
   signOut,
 } from "firebase/auth";
 import { AUTH_ERRORS, AUTH_VALIDATIONS } from "@/constants/auth";
+import { sendWelcomeEmail } from "./emailService";
 
 // Funções auxiliares
 const getErrorMessage = (code) => {
@@ -123,6 +124,14 @@ export const register = async (email, password, name, isAdmin = false) => {
     };
 
     await setDoc(doc(db, "users", user.uid), userDoc);
+
+    // Enviar email de boas-vindas
+    try {
+      await sendWelcomeEmail(email, name);
+    } catch (emailError) {
+      console.error("Erro ao enviar email de boas-vindas:", emailError);
+      // Não interrompe o fluxo de registro se o email falhar
+    }
 
     return userDoc;
   } catch (error) {
