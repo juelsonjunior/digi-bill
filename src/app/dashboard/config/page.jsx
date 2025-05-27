@@ -402,10 +402,16 @@ export default function Config() {
                 updatedAt: serverTimestamp(),
             });
 
-            toast.success("Dados atualizados com sucesso!");
+            toast.success("Dados atualizados com sucesso!", {
+                description: "As configurações do anúncio foram salvas corretamente.",
+                duration: 3000,
+            });
         } catch (error) {
             console.error("Erro ao atualizar anúncio:", error);
-            toast.error("Erro ao atualizar dados de anúncio");
+            toast.error("Erro ao atualizar dados de anúncio", {
+                description: "Não foi possível salvar as configurações. Tente novamente.",
+                duration: 3000,
+            });
         } finally {
             setLoading(false);
         }
@@ -620,15 +626,42 @@ export default function Config() {
 
                             <div className="space-y-2">
                                 <Label>Imagem do Anúncio</Label>
-                                <div className="relative w-full h-48">
+                                <div className="flex flex-col gap-4">
                                     {adsData.image && (
-                                        <Image
-                                            src={`/ads/${adsData.image}`}
-                                            alt="Anúncio"
-                                            fill
-                                            className="object-cover rounded-lg"
-                                        />
+                                        <div className="relative w-full h-48">
+                                            <Image
+                                                src={`/ads/${adsData.image}`}
+                                                alt="Anúncio"
+                                                fill
+                                                className="object-cover rounded-lg"
+                                            />
+                                            <Button
+                                                variant="destructive"
+                                                size="sm"
+                                                className="absolute top-2 right-2"
+                                                onClick={handleRemoveAdsImage}
+                                                disabled={loading}
+                                            >
+                                                {loading ? "Removendo..." : "Remover"}
+                                            </Button>
+                                        </div>
                                     )}
+                                    <div className="flex items-center gap-2">
+                                        <Input
+                                            id="ads-image"
+                                            type="file"
+                                            accept="image/*"
+                                            onChange={(e) => {
+                                                if (e.target.files?.[0]) {
+                                                    handleAdsImageUpload(e.target.files[0]);
+                                                }
+                                                // Resetar o input após o upload
+                                                e.target.value = "";
+                                            }}
+                                            className="cursor-pointer"
+                                        />
+                                        {loading && <span className="text-sm text-muted-foreground">Enviando...</span>}
+                                    </div>
                                 </div>
                             </div>
 
