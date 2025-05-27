@@ -1,6 +1,7 @@
 import formidable from 'formidable';
 import fs from 'fs';
 import path from 'path';
+import { generateRandomFileName } from '@/utils/fileUtils';
 
 export const config = {
     api: {
@@ -44,15 +45,16 @@ export default async function handler(req, res) {
                 return res.status(400).json({ error: 'Caminho do arquivo inválido' });
             }
 
-            const fileName = `${Date.now()}_${uploadedFile.originalFilename}`;
-            const newPath = path.join(uploadDir, fileName);
+            // Gera um nome aleatório para o arquivo
+            const randomFileName = generateRandomFileName(uploadedFile.originalFilename);
+            const newPath = path.join(uploadDir, randomFileName);
 
             fs.rename(uploadedFile.filepath, newPath, (err) => {
                 if (err) {
                     console.error('Erro ao mover arquivo:', err);
                     return res.status(500).json({ error: 'Erro ao salvar arquivo' });
                 }
-                res.status(200).json({ fileName });
+                res.status(200).json({ fileName: randomFileName });
             });
         });
     } catch (error) {
