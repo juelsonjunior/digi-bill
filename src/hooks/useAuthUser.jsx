@@ -16,7 +16,7 @@ export const useAuthUser = () => {
   const callbackUrl = searchParams.get("callbackUrl");
 
   const updateUserState = (userData) => {
-    console.log("Dados do usuário recebidos:", userData); // Debug
+    //console.log("Dados do usuário recebidos:", userData); // Debug
 
     if (!userData) {
       setUser(null);
@@ -35,7 +35,7 @@ export const useAuthUser = () => {
       token: userData.token || auth.currentUser?.accessToken // Garantir que o token está presente
     };
 
-    console.log("Usuário atualizado:", userWithToken); // Debug
+    //console.log("Usuário atualizado:", userWithToken); // Debug
     setUser(userWithToken);
 
     // Redirecionamento baseado em permissões apenas se não estiver na página de login
@@ -56,7 +56,7 @@ export const useAuthUser = () => {
 
   useEffect(() => {
     const unsubscribeAuth = onAuthStateChanged(auth, async (user) => {
-      console.log("Estado de autenticação alterado:", user); // Debug
+      //console.log("Estado de autenticação alterado:", user); // Debug
 
       if (!user) {
         updateUserState(null);
