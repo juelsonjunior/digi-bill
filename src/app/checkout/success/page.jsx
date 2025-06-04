@@ -45,7 +45,7 @@ export default function SuccessPage() {
                         />
                     </svg>
                 </div>
-                <h1 className="text-2xl font-bold mb-4">Pedido Realizado com Sucesso!</h1>
+                <h1 className="text-2xl text-white font-bold mb-4">Pedido Realizado com Sucesso!</h1>
                 <p className="text-white mb-6">
                     Obrigado por sua compra! Seu pedido foi processado com sucesso.
                 </p>
