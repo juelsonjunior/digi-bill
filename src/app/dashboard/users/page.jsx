@@ -593,8 +593,7 @@ export default function UserPage() {
                     </div>
                   )}
                   <div className="space-y-1">
-                    <Label htmlFor="password">
-                      {isNewUser ? "Senha" : "Nova Senha (opcional)"}
+                    <Label htmlFor="password">Nova Senha
                     </Label>
                     <Input
                       id="password"
@@ -607,7 +606,7 @@ export default function UserPage() {
                         }
                       }}
                       className={errors.password ? "border-red-500" : ""}
-                      placeholder={isNewUser ? "Digite a senha" : "Deixe em branco para manter a senha atual"}
+                      placeholder="Digite sua nova senha"
                     />
                     {errors.password && (
                       <p className="text-sm text-red-500">{errors.password}</p>
