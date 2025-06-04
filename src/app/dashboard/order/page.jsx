@@ -50,7 +50,7 @@ export default function OrdersPage() {
         const fetchOrders = async () => {
             try {
                 setError(null);
-                const response = await fetch("/api/orderApi?isAdmin=true", {
+                const response = await fetch("/api/orders?isAdmin=true", {
                     headers: {
                         Authorization: `Bearer ${user?.token}`,
                     },

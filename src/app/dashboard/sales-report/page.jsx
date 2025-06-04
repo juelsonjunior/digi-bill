@@ -33,7 +33,7 @@ const SalesReport = () => {
     useEffect(() => {
         const fetchOrders = async () => {
             try {
-                const response = await fetch('/api/orderApi?isAdmin=true', {
+                const response = await fetch('/api/orders?isAdmin=true', {
                     headers: {
                         'Authorization': `Bearer ${user?.token}`,
                     },
