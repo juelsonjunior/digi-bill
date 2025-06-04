@@ -1,18 +1,18 @@
 import { NextResponse } from 'next/server';
+import axios from 'axios';
 
 export async function POST(request) {
   try {
     const { token } = await request.json();
 
-    const response = await fetch("https://www.google.com/recaptcha/api/siteverify", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
-      body: `secret=${process.env.RECAPTCHA_SECRET_KEY}&response=${token}`,
-    });
-
-    const data = await response.json();
+    const { data } = await axios.post("https://www.google.com/recaptcha/api/siteverify", 
+      `secret=${process.env.RECAPTCHA_SECRET_KEY}&response=${token}`,
+      {
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+      }
+    );
     
     if (!data.success) {
       return NextResponse.json(

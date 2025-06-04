@@ -36,6 +36,7 @@ import {
     getSortedRowModel,
     useReactTable,
 } from "@tanstack/react-table";
+import axios from 'axios';
 
 export default function OrdersPage() {
     const [orders, setOrders] = useState([]);
@@ -50,22 +51,15 @@ export default function OrdersPage() {
         const fetchOrders = async () => {
             try {
                 setError(null);
-                const response = await fetch("/api/orders?isAdmin=true", {
+                const { data } = await axios.get("/api/orders?isAdmin=true", {
                     headers: {
                         Authorization: `Bearer ${user?.token}`,
                     },
                 });
-
-                if (!response.ok) {
-                    const errorData = await response.json();
-                    throw new Error(errorData.error || `Erro ao buscar pedidos: ${response.status}`);
-                }
-
-                const data = await response.json();
                 setOrders(data);
             } catch (error) {
                 console.error("Erro ao buscar pedidos:", error);
-                setError(error.message);
+                setError(error.response?.data?.error || error.message);
             } finally {
                 setLoading(false);
             }

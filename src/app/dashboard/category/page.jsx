@@ -19,6 +19,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { toast } from 'sonner';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
+import axios from 'axios';
 
 export default function CategoryPage() {
     const [categories, setCategories] = useState([]);
@@ -35,8 +36,7 @@ export default function CategoryPage() {
 
     const fetchCategories = async () => {
         try {
-            const response = await fetch('/api/categories');
-            const data = await response.json();
+            const { data } = await axios.get('/api/categories');
             setCategories(data);
         } catch (error) {
             toast.error('Erro ao buscar categorias');
@@ -54,17 +54,11 @@ export default function CategoryPage() {
 
         setLoading(true);
         try {
-            const method = editingCategory ? 'PUT' : 'POST';
+            const method = editingCategory ? 'put' : 'post';
             const body = editingCategory ? { id: editingCategory.id, name } : { name };
-            const response = await fetch('/api/categories', {
-                method,
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(body),
+            await axios[method]('/api/categories', body, {
+                headers: { 'Content-Type': 'application/json' }
             });
-
-            if (!response.ok) {
-                throw new Error('Erro ao salvar categoria');
-            }
 
             toast.success('Categoria salva com sucesso');
             setName('');
@@ -91,15 +85,10 @@ export default function CategoryPage() {
         if (!window.confirm('Tem certeza que deseja excluir esta categoria?')) return;
 
         try {
-            const response = await fetch('/api/categories', {
-                method: 'DELETE',
+            await axios.delete('/api/categories', {
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ id }),
+                data: { id }
             });
-
-            if (!response.ok) {
-                throw new Error('Erro ao excluir categoria');
-            }
 
             toast.success('Categoria excluída com sucesso');
             fetchCategories();

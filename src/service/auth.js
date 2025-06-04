@@ -10,6 +10,7 @@ import {
 } from "firebase/auth";
 import { AUTH_ERRORS, AUTH_VALIDATIONS } from "@/constants/auth";
 import { sendWelcomeEmail } from "./emailService";
+import axios from 'axios';
 
 // Funções auxiliares
 const getErrorMessage = (code) => {
@@ -56,17 +57,9 @@ const validatePassword = (password) => {
 // Função para verificar o reCAPTCHA
 const verifyRecaptcha = async (token) => {
   try {
-    const response = await fetch("/api/verify-recaptcha", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ token }),
-    });
-
-    const data = await response.json();
+    const { data } = await axios.post("/api/verify-recaptcha", { token });
     
-    if (!response.ok) {
+    if (!data.success) {
       throw new Error(data.error || "Falha na verificação do reCAPTCHA");
     }
 

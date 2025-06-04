@@ -16,6 +16,7 @@ import { Loading } from "@/components/loading";
 import { toast } from "sonner";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "@/service/firebase";
+import axios from 'axios';
 
 // Substitua pela sua chave pública do Stripe
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY);
@@ -148,32 +149,22 @@ const CheckoutForm = () => {
             }
 
             // Enviar para nossa API
-            const response = await fetch("/api/orderApi", {
-                method: "POST",
+            const { data } = await axios.post("/api/orders", {
+                paymentMethodId: paymentMethod.id,
+                items: productList,
+                total: calcProductCart(),
+                address: {
+                    street: formData.address,
+                    city: formData.city,
+                    phone: formData.phone,
+                },
+                userEmail: user.email
+            }, {
                 headers: {
                     "Content-Type": "application/json",
                     "Authorization": `Bearer ${user.token}`
-                },
-                body: JSON.stringify({
-                    paymentMethodId: paymentMethod.id,
-                    items: productList,
-                    total: calcProductCart(),
-                    address: {
-                        street: formData.address,
-                        city: formData.city,
-                        phone: formData.phone,
-                    },
-                    userEmail: user.email
-                }),
+                }
             });
-
-            if (!response.ok) {
-                const errorData = await response.text();
-                console.error("Erro na resposta da API:", errorData);
-                throw new Error("Erro ao processar pagamento. Por favor, tente novamente.");
-            }
-
-            const data = await response.json();
 
             if (data.error) {
                 throw new Error(data.error);

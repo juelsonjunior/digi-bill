@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Download } from "lucide-react";
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import axios from 'axios';
 
 const SalesReport = () => {
     const { user, loading: authLoading } = useAuthUser();
@@ -33,17 +34,11 @@ const SalesReport = () => {
     useEffect(() => {
         const fetchOrders = async () => {
             try {
-                const response = await fetch('/api/orders?isAdmin=true', {
+                const { data } = await axios.get('/api/orders?isAdmin=true', {
                     headers: {
                         'Authorization': `Bearer ${user?.token}`,
                     },
                 });
-
-                if (!response.ok) {
-                    throw new Error('Erro ao buscar pedidos');
-                }
-
-                const data = await response.json();
                 setOrders(data);
             } catch (err) {
                 setError(err.message);

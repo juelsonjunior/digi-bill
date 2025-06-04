@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Eye } from "lucide-react";
 import { formatPrice } from "@/utils/productFormatters";
 import { Loading } from "@/components/loading";
+import axios from 'axios';
 
 export default function OrdersPage() {
     const [orders, setOrders] = useState([]);
@@ -45,17 +46,11 @@ export default function OrdersPage() {
             if (!user?.token) return;
 
             try {
-                const response = await fetch("/api/orderApi", {
+                const { data } = await axios.get("/api/orders", {
                     headers: {
                         Authorization: `Bearer ${user.token}`,
                     },
                 });
-
-                if (!response.ok) {
-                    throw new Error('Erro ao buscar pedidos');
-                }
-
-                const data = await response.json();
                 setOrders(data);
             } catch (error) {
                 console.error("Erro ao buscar pedidos:", error);
