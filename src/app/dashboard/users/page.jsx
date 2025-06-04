@@ -15,7 +15,7 @@ import { db } from "@/service/firebase"
 import { register } from "@/service/auth"
 import { toast } from "sonner"
 import { useAuthUser } from "@/hooks/useAuthUser"
-import { getAuth, deleteUser } from "firebase/auth"
+import { getAuth, deleteUser, updatePassword, EmailAuthProvider, reauthenticateWithCredential } from "firebase/auth"
 
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -58,6 +58,7 @@ export default function UserPage() {
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
+  const [currentPassword, setCurrentPassword] = useState("")
   const [isAdmin, setIsAdmin] = useState(false)
   const [openDialog, setOpenDialog] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -130,11 +131,38 @@ export default function UserPage() {
         // Se houver uma nova senha, atualize-a
         if (password) {
           try {
-            await updatePassword(auth.currentUser, password)
-            toast.success("Senha atualizada com sucesso!")
+            const auth = getAuth();
+            const currentUser = auth.currentUser;
+            if (currentUser) {
+              if (!currentPassword) {
+                toast.error("Por favor, digite sua senha atual");
+                return;
+              }
+
+              // Criar credencial para reautenticação
+              const credential = EmailAuthProvider.credential(
+                currentUser.email,
+                currentPassword
+              );
+
+              // Reautenticar o usuário
+              await reauthenticateWithCredential(currentUser, credential);
+
+              // Agora podemos atualizar a senha
+              await updatePassword(currentUser, password);
+              toast.success("Senha atualizada com sucesso!");
+              setCurrentPassword(""); // Limpa o campo de senha atual
+            } else {
+              toast.error("Usuário não autenticado");
+              return;
+            }
           } catch (error) {
-            toast.error("Erro ao atualizar senha: " + error.message)
-            return
+            if (error.code === 'auth/wrong-password') {
+              toast.error("Senha atual incorreta");
+            } else {
+              toast.error("Erro ao atualizar senha: " + error.message);
+            }
+            return;
           }
         }
 
@@ -541,27 +569,52 @@ export default function UserPage() {
                   <p className="text-sm text-red-500">{errors.email}</p>
                 )}
               </div>
-              <div className="space-y-1">
-                <Label htmlFor="password">
-                  {isNewUser ? "Senha" : "Nova Senha (opcional)"}
-                </Label>
-                <Input
-                  id="password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => {
-                    setPassword(e.target.value);
-                    if (e.target.value) {
-                      setErrors(prev => ({ ...prev, password: null }));
-                    }
-                  }}
-                  className={errors.password ? "border-red-500" : ""}
-                  placeholder={isNewUser ? "Digite a senha" : "Deixe em branco para manter a senha atual"}
-                />
-                {errors.password && (
-                  <p className="text-sm text-red-500">{errors.password}</p>
-                )}
-              </div>
+              {(isNewUser || (user?.isAdmin && user?.email === email)) && (
+                <>
+                  {!isNewUser && (
+                    <div className="space-y-1">
+                      <Label htmlFor="currentPassword">Senha Atual</Label>
+                      <Input
+                        id="currentPassword"
+                        type="password"
+                        value={currentPassword}
+                        onChange={(e) => {
+                          setCurrentPassword(e.target.value);
+                          if (e.target.value) {
+                            setErrors(prev => ({ ...prev, currentPassword: null }));
+                          }
+                        }}
+                        className={errors.currentPassword ? "border-red-500" : ""}
+                        placeholder="Digite sua senha atual"
+                      />
+                      {errors.currentPassword && (
+                        <p className="text-sm text-red-500">{errors.currentPassword}</p>
+                      )}
+                    </div>
+                  )}
+                  <div className="space-y-1">
+                    <Label htmlFor="password">
+                      {isNewUser ? "Senha" : "Nova Senha (opcional)"}
+                    </Label>
+                    <Input
+                      id="password"
+                      type="password"
+                      value={password}
+                      onChange={(e) => {
+                        setPassword(e.target.value);
+                        if (e.target.value) {
+                          setErrors(prev => ({ ...prev, password: null }));
+                        }
+                      }}
+                      className={errors.password ? "border-red-500" : ""}
+                      placeholder={isNewUser ? "Digite a senha" : "Deixe em branco para manter a senha atual"}
+                    />
+                    {errors.password && (
+                      <p className="text-sm text-red-500">{errors.password}</p>
+                    )}
+                  </div>
+                </>
+              )}
             </CardContent>
             <CardFooter className="justify-center">
               <Button onClick={() => handleSave(editingItem)} disabled={loading}>
