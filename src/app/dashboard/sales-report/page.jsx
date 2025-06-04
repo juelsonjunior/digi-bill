@@ -102,10 +102,6 @@ const SalesReport = () => {
         doc.save('relatorio-vendas.pdf');
     };
 
-    if (authLoading || loading) {
-        return <div className="p-8">Carregando...</div>;
-    }
-
     if (error) {
         return <div className="p-8 text-red-500">Erro: {error}</div>;
     }

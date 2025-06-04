@@ -141,10 +141,6 @@ export default function OrdersPage() {
         state: { sorting, columnFilters, columnVisibility, rowSelection },
     });
 
-    if (loading) {
-        return <Loading className="h-screen" size="lg" />;
-    }
-
     if (error) {
         return (
             <div className="container mx-auto px-4 py-8">
